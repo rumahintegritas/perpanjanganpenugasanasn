@@ -3,851 +3,1409 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MONITORING &amp; KONFIRMASI PERPANJANGAN PENUGASAN ASN 2027</title>
+  <title>Monitoring & Konfirmasi Perpanjangan Penugasan ASN 2027</title>
   <style>
     :root {
-      --bg-page: #f1f5f9;
-      --bg-surface: #ffffff;
-      --bg-header: #0f172a;
-      --bg-header-subtle: #1e293b;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --border-color: #cbd5e1;
-      --accent-primary: #1d4ed8;
-      --accent-primary-hover: #1e40af;
-      --accent-soft: #eff6ff;
-      --success-bg: #ecfdf5;
-      --success-text: #065f46;
-      --success-border: #a7f3d0;
-      --warning-bg: #fffbeb;
-      --warning-text: #92400e;
-      --warning-border: #fde68a;
-      --danger-bg: #fef2f2;
-      --danger-text: #991b1b;
-      --danger-border: #fecaca;
-      --info-bg: #f0f9ff;
-      --info-text: #075985;
-      --info-border: #bae6fd;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; }
 
     body {
+      margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.5;
-      padding: 20px;
+      background: var(--bg);
+      color: var(--navy);
+      font-size: 13px;
+      line-height: 1.45;
     }
 
-    .container {
-      max-width: 1320px;
-      margin: 0 auto;
-    }
-
-    /* Header Banner */
-    .app-header {
-      background: linear-gradient(135deg, var(--bg-header) 0%, var(--bg-header-subtle) 100%);
+    header {
+      background: var(--navy);
       color: #ffffff;
-      padding: 24px 28px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      padding: 14px 24px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
     }
 
-    .app-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
+    header h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    header p { margin: 3px 0 0; font-size: 12px; color: #cbd5e1; }
+
+    .top-mode-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
 
-    .app-subtitle {
-      font-size: 0.875rem;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
-
-    .header-actions {
+    .mode-cards {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
     }
 
-    /* Buttons */
-    .btn {
+    .mode-pill-btn {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--navy);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 9px 15px;
-      font-size: 0.875rem;
-      font-weight: 600;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      cursor: pointer;
+      gap: 8px;
       transition: all 0.15s ease;
     }
 
-    .btn-primary {
-      background-color: var(--accent-primary);
+    .mode-pill-btn:hover {
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .mode-pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
       color: #ffffff;
     }
 
-    .btn-primary:hover {
-      background-color: var(--accent-primary-hover);
-    }
-
-    .btn-secondary {
-      background-color: #ffffff;
-      color: var(--text-main);
-      border-color: var(--border-color);
-    }
-
-    .btn-secondary:hover {
-      background-color: #f8fafc;
-    }
-
-    .btn-header-light {
-      background-color: rgba(255, 255, 255, 0.12);
+    .mode-pill-btn.active.opt-active {
+      background: #0f766e;
+      border-color: #0f766e;
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.25);
     }
 
-    .btn-header-light:hover {
-      background-color: rgba(255, 255, 255, 0.22);
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.8rem;
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    /* Summary Cards */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .stat-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 16px 18px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    }
-
-    .stat-label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
-    }
-
-    .stat-value {
-      font-size: 1.65rem;
-      font-weight: 700;
-      margin-top: 6px;
-      color: var(--text-main);
-    }
-
-    /* Toolbar / Filter Bar */
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      flex: 1;
-    }
-
-    .input-control,
-    .select-control {
-      padding: 8px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      font-size: 0.875rem;
-      background: #ffffff;
-      color: var(--text-main);
-    }
-
-    .input-control {
-      min-width: 230px;
-    }
-
-    .input-control:focus,
-    .select-control:focus {
-      outline: none;
-      border-color: var(--accent-primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-    }
-
-    /* Status Alert Banner */
-    .alert {
-      padding: 12px 16px;
-      border-radius: 8px;
-      font-size: 0.875rem;
-      margin-bottom: 16px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .alert.show {
-      display: flex;
-    }
-
-    .alert-info {
-      background: var(--info-bg);
-      color: var(--info-text);
-      border: 1px solid var(--info-border);
-    }
-
-    .alert-success {
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
-    }
-
-    .alert-warning {
-      background: var(--warning-bg);
-      color: var(--warning-text);
-      border: 1px solid var(--warning-border);
-    }
-
-    .alert-danger {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      border: 1px solid var(--danger-border);
-    }
-
-    /* Table */
-    .table-wrapper {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      text-align: left;
-    }
-
-    thead {
-      background-color: #f8fafc;
-      border-bottom: 2px solid var(--border-color);
-    }
-
-    th {
-      padding: 12px 14px;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 12px 14px;
-      border-bottom: 1px solid #e2e8f0;
-      vertical-align: top;
-    }
-
-    tbody tr:hover {
-      background-color: #f8fafc;
-    }
-
-    .sub-text {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
+    .pill-count {
+      background: rgba(15, 23, 42, 0.1);
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .mode-pill-btn.active .pill-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .active-penugasan-banner {
+      font-size: 12px;
+      color: var(--slate);
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .container { max-width: 1440px; margin: 18px auto; padding: 0 16px 40px; }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    .tab-btn {
+      background: #ffffff;
+      color: var(--slate);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
       font-weight: 600;
-      white-space: nowrap;
+      cursor: pointer;
     }
 
-    .badge-pending {
-      background: var(--warning-bg);
-      color: var(--warning-text);
-      border: 1px solid var(--warning-border);
+    .tab-btn.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .badge-approved {
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
+    .summary-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
     }
 
-    .badge-rejected {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      border: 1px solid var(--danger-border);
+    .summary-box .k { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .summary-box .v { font-size: 20px; font-weight: 700; margin-top: 2px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 36px 20px;
-      color: var(--text-muted);
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    /* Modal */
+    .card-top h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .card-top p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    select, input[type="text"], input[type="file"] {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      background: #ffffff;
+      color: var(--navy);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--navy);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover:not(:disabled) { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: #1e40af; }
+    .btn-success { background: var(--green); border-color: var(--green); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #166534; }
+    .btn-danger { background: #ffffff; border-color: #fca5a5; color: var(--red); }
+    .btn-danger:hover:not(:disabled) { background: #fef2f2; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: var(--navy); font-weight: 700; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
+    tr.row-dirty td { background: #fefce8; }
+
+    .satker-link { color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-ok { background: var(--green-bg); color: var(--green); }
+    .badge-no { background: var(--red-bg); color: var(--red); }
+
+    .upload-banner {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .muted { color: var(--muted); font-size: 11.5px; }
+    .hidden { display: none !important; }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 1000;
+      z-index: 100;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
+    .modal-box {
       background: #ffffff;
-      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
       width: 100%;
-      max-width: 680px;
+      max-width: 600px;
+      padding: 18px;
       max-height: 90vh;
       overflow-y: auto;
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
-      border: 1px solid var(--border-color);
     }
 
-    .modal-header {
-      padding: 18px 22px;
-      border-bottom: 1px solid #e2e8f0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .modal-box h3 { margin: 0 0 4px; font-size: 15px; }
+    .modal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+    .modal-field { margin-top: 10px; }
+    .modal-field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .modal-field input, .modal-field select { width: 100%; }
+    .modal-actions { margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px; }
+
+    .print-header, .print-footer { display: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--navy);
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      z-index: 200;
+      display: none;
     }
 
-    .modal-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .modal-close {
-      background: transparent;
-      border: none;
-      font-size: 1.4rem;
-      line-height: 1;
-      cursor: pointer;
-      color: var(--text-muted);
-    }
-
-    .modal-body {
-      padding: 20px 22px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-    }
-
-    .form-group {
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(248, 250, 252, 0.88);
       display: flex;
       flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group.full-width {
-      grid-column: 1 / -1;
-    }
-
-    .form-label {
-      font-size: 0.82rem;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--navy);
     }
 
-    .form-control {
-      padding: 9px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      font-size: 0.875rem;
-      width: 100%;
-      font-family: inherit;
-    }
-
-    .form-control:focus {
-      outline: none;
-      border-color: var(--accent-primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-    }
-
-    .modal-footer {
-      padding: 14px 22px;
-      border-top: 1px solid #e2e8f0;
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    .spinner {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 2px solid currentColor;
-      border-right-color: transparent;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { background: #ffffff; color: #000000; font-size: 9pt; }
+      header, .top-mode-bar, .nav-tabs, .summary-strip, .no-print, .toast, .modal-backdrop, .loading-overlay { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; padding: 0; margin: 0; }
+      .table-wrap { overflow: visible; }
+      table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+      th, td { border: 1px solid #334155; padding: 4px 5px; color: #000000; }
+      th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      tr { page-break-inside: avoid; }
+      .print-header { display: block; margin-bottom: 10px; }
+      .print-header h2 { margin: 0 0 2px; font-size: 12.5pt; }
+      .print-header p { margin: 0; font-size: 8.5pt; color: #334155; }
+      .print-footer { display: flex; justify-content: space-between; margin-top: 18px; font-size: 8.5pt; page-break-inside: avoid; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Header -->
-    <header class="app-header">
-      <div>
-        <h1 class="app-title">MONITORING &amp; KONFIRMASI PERPANJANGAN PENUGASAN ASN 2027</h1>
-        <p class="app-subtitle">Pengelolaan data monitoring, pemisahan Jabatan Asal &amp; Jabatan Penugasan, serta konfirmasi perpanjangan</p>
-      </div>
-      <div class="header-actions">
-        <button id="btnRefreshMonev" type="button" class="btn btn-header-light" onclick="refreshMonev()">
-          <span id="refreshSpinner" class="spinner" style="display: none;"></span>
-          <span>Refresh Monev</span>
-        </button>
-        <button type="button" class="btn btn-primary" onclick="openModal()">
-          + Tambah / Konfirmasi Data
-        </button>
-      </div>
-    </header>
 
-    <!-- Ringkasan Statistik -->
-    <section class="stats-grid" aria-label="Ringkasan Data">
-      <div class="stat-card">
-        <div class="stat-label">Total Pegawai Penugasan</div>
-        <div id="statTotal" class="stat-value">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Menunggu Konfirmasi</div>
-        <div id="statPending" class="stat-value">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Disetujui Diperpanjang</div>
-        <div id="statApproved" class="stat-value">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Tidak Diperpanjang / Ditolak</div>
-        <div id="statRejected" class="stat-value">0</div>
-      </div>
-    </section>
+<div id="loadingOverlay" class="loading-overlay">
+  <div style="font-size:15px; margin-bottom:6px;">⏳ Memuat Data Penugasan ASN (Reguler &amp; Optimalisasi)...</div>
+  <div class="muted" id="loadingSubtext">Menghubungkan ke Google Spreadsheet &amp; Google Drive</div>
+</div>
 
-    <!-- Konten Utama -->
-    <main class="card">
-      <div id="statusAlert" class="alert" role="alert">
-        <span id="statusAlertText"></span>
-      </div>
+<header>
+  <div>
+    <h1>MONITORING &amp; KONFIRMASI PERPANJANGAN PENUGASAN ASN 2027</h1>
+    <p id="headerSubtitle">Dashboard Penugasan ASN Reguler &amp; Optimalisasi Terintegrasi Google Spreadsheet</p>
+  </div>
+  <div class="controls">
+    <button class="btn" onclick="loadAllData()">↻ Muat Ulang Server</button>
+  </div>
+</header>
 
-      <div class="toolbar">
-        <div class="filters">
-          <input
-            id="searchInput"
-            type="text"
-            class="input-control"
-            placeholder="Cari nama, NIP, jabatan asal, atau jabatan penugasan..."
-            oninput="renderTable()"
-          />
-          <select id="statusFilter" class="select-control" onchange="renderTable()">
-            <option value="">Semua Status Konfirmasi</option>
-            <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
-            <option value="Disetujui">Disetujui</option>
-            <option value="Tidak Diperpanjang">Tidak Diperpanjang</option>
-          </select>
+<div class="top-mode-bar no-print">
+  <div class="mode-cards">
+    <span style="font-weight:700; color:var(--slate); margin-right:4px;">Dashboard Jenis Penugasan:</span>
+    <button type="button" id="btnModeReguler" class="mode-pill-btn active" onclick="switchPenugasanMode('reguler')">
+      <span>📋 Penugasan ASN Reguler</span>
+      <span class="pill-count" id="countBadgeReguler">0 ASN</span>
+    </button>
+    <button type="button" id="btnModeOptimalisasi" class="mode-pill-btn" onclick="switchPenugasanMode('optimalisasi')">
+      <span>⚡ Penugasan ASN Optimalisasi</span>
+      <span class="pill-count" id="countBadgeOptimalisasi">0 ASN</span>
+    </button>
+  </div>
+  <div class="active-penugasan-banner" id="activePenugasanInfo">
+    Mode Aktif: <strong>Penugasan ASN Reguler</strong> • Tersinkronisasi dengan Spreadsheet &amp; Drive
+  </div>
+</div>
+
+<div class="container">
+  <div class="summary-strip">
+    <div class="summary-box">
+      <div class="k">Total ASN (Aktif)</div>
+      <div class="v" id="sumTotal">0</div>
+    </div>
+    <div class="summary-box">
+      <div class="k" style="color:var(--green)">Diperpanjang</div>
+      <div class="v" style="color:var(--green)" id="sumExt">0</div>
+    </div>
+    <div class="summary-box">
+      <div class="k" style="color:var(--red)">Tidak Diperpanjang</div>
+      <div class="v" style="color:var(--red)" id="sumNoExt">0</div>
+    </div>
+    <div class="summary-box">
+      <div class="k" style="color:var(--amber)">Pending</div>
+      <div class="v" style="color:var(--amber)" id="sumPend">0</div>
+    </div>
+    <div class="summary-box">
+      <div class="k">Satker Sudah Upload</div>
+      <div class="v" id="sumUpload">0 / 0</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" id="btnTab1" onclick="showTab('tab1')">1. Isi &amp; Konfirmasi per Satker</button>
+    <button class="tab-btn" id="btnTab2" onclick="showTab('tab2')">2. Monev Satuan Kerja</button>
+    <button class="tab-btn" id="btnTab3" onclick="showTab('tab3')">3. Rekapan &amp; Cetak PDF</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <section id="tab1" class="card">
+    <div id="satkerListView">
+      <div class="card-top">
+        <div>
+          <h2>Daftar Satuan Kerja Asal (Eselon II)</h2>
+          <p>Klik nama Satuan Kerja Asal untuk membuka daftar pegawai penugasannya dan mengunggah berkas perpanjangan.</p>
         </div>
-        <div id="lastSyncInfo" class="sub-text" style="margin-top: 0;">
-          Sinkronisasi: Belum dimuat
-        </div>
+        <input type="text" id="searchSatkerTab1" placeholder="Cari Satuan Kerja Asal..." oninput="renderSatkerListTab1()" />
       </div>
-
-      <div class="table-wrapper">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>No</th>
-              <th>Pegawai (Nama / NIP)</th>
+              <th>Satuan Kerja Asal (Eselon II)</th>
+              <th>Jumlah ASN</th>
+              <th>Progres Konfirmasi</th>
+              <th>Status Upload Berkas</th>
+            </tr>
+          </thead>
+          <tbody id="satkerListTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="satkerDetailView" class="hidden">
+      <div class="card-top">
+        <div>
+          <h2 id="detailSatkerTitle">Satuan Kerja Asal</h2>
+          <p id="detailSatkerSubtitle">Daftar pegawai penugasan, jabatan asal, jabatan penugasan, dan status konfirmasi.</p>
+        </div>
+        <div class="controls">
+          <button class="btn" onclick="kembaliKeDaftarSatker()">← Kembali ke Satuan Kerja Asal</button>
+          <button class="btn btn-primary" onclick="bukaModalUpload()">📤 Upload Berkas Satuan Kerja Asal</button>
+          <button class="btn btn-success" id="btnSimpanKonfirmasi" onclick="simpanKonfirmasiSatker()">💾 Simpan Perubahan (<span id="dirtyCounter">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="upload-banner" id="uploadInfoBanner"></div>
+
+      <div class="controls" style="margin-bottom:10px;">
+        <input type="text" id="searchPegawai" placeholder="Cari nama, NIP, jabatan asal, jabatan penugasan, atau unit..." oninput="renderPegawaiSatker()" style="min-width:290px;" />
+        <select id="filterStatusSatker" onchange="renderPegawaiSatker()">
+          <option value="">Semua Status Konfirmasi</option>
+          <option value="🟡 Pending / Belum Konfirmasi">🟡 Pending / Belum Konfirmasi</option>
+          <option value="🟢 Diperpanjang">🟢 Diperpanjang</option>
+          <option value="🔴 Tidak Diperpanjang">🔴 Tidak Diperpanjang</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Kategori</th>
+              <th>Nama Lengkap &amp; NIP / NI PPPK</th>
+              <th>Pangkat / Golongan</th>
+              <th>Satuan Kerja Asal</th>
               <th>Jabatan Asal</th>
               <th>Jabatan Penugasan</th>
-              <th>Masa Penugasan &amp; Usulan 2027</th>
+              <th>Unit Penugasan</th>
+              <th>Nomor SK &amp; TMT</th>
               <th>Status Konfirmasi</th>
-              <th>Catatan</th>
+              <th>Catatan Konfirmasi</th>
+              <th>Nama Petugas</th>
               <th>Aksi</th>
             </tr>
           </thead>
-          <tbody id="tableBody">
-            <tr>
-              <td colspan="8" class="empty-state">Memuat data monitoring...</td>
-            </tr>
-          </tbody>
+          <tbody id="pegawaiSatkerTbody"></tbody>
         </table>
       </div>
-    </main>
-  </div>
+    </div>
+  </section>
 
-  <!-- Modal Tambah / Edit Konfirmasi -->
-  <div id="formModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-header">
-        <h2 id="modalTitle" class="modal-title">Konfirmasi Perpanjangan Penugasan ASN 2027</h2>
-        <button type="button" class="modal-close" aria-label="Tutup" onclick="closeModal()">&times;</button>
+  <!-- TAB 2: MONEV -->
+  <section id="tab2" class="card hidden">
+    <div class="card-top">
+      <div>
+        <h2>Monitoring &amp; Evaluasi (Monev) Satuan Kerja Asal</h2>
+        <p>Tampilan pemantauan saja (read-only). Klik <strong>Satuan Kerja Asal</strong> untuk menampilkan baris satker terpilih saja beserta rincian pegawainya di bawah tanpa berpindah menu.</p>
       </div>
-      <form id="confirmationForm" onsubmit="handleFormSubmit(event)">
-        <div class="modal-body">
-          <input type="hidden" id="recordId" />
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label" for="nip">NIP *</label>
-              <input id="nip" name="nip" type="text" class="form-control" required placeholder="Contoh: 198501012010011001" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="nama">Nama Lengkap *</label>
-              <input id="nama" name="nama" type="text" class="form-control" required placeholder="Nama lengkap pegawai" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="jabatanAsal">Jabatan Asal *</label>
-              <input id="jabatanAsal" name="jabatanAsal" type="text" class="form-control" required placeholder="Jabatan pada unit instansi asal" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="jabatanPenugasan">Jabatan Penugasan *</label>
-              <input id="jabatanPenugasan" name="jabatanPenugasan" type="text" class="form-control" required placeholder="Jabatan pada tempat penugasan" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="unitPenugasan">Unit / Instansi Penugasan</label>
-              <input id="unitPenugasan" name="unitPenugasan" type="text" class="form-control" placeholder="Nama unit kerja / instansi tujuan" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="akhirPenugasan">Akhir Masa Penugasan Saat Ini</label>
-              <input id="akhirPenugasan" name="akhirPenugasan" type="date" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="usulanPerpanjangan">Usulan Perpanjangan s.d.</label>
-              <input id="usulanPerpanjangan" name="usulanPerpanjangan" type="date" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="statusKonfirmasi">Status Konfirmasi *</label>
-              <select id="statusKonfirmasi" name="statusKonfirmasi" class="form-control" required>
-                <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
-                <option value="Disetujui">Disetujui</option>
-                <option value="Tidak Diperpanjang">Tidak Diperpanjang</option>
-              </select>
-            </div>
-            <div class="form-group full-width">
-              <label class="form-label" for="catatan">Catatan / Pertimbangan</label>
-              <textarea id="catatan" name="catatan" rows="3" class="form-control" placeholder="Tuliskan catatan konfirmasi, dasar pertimbangan, atau keterangan tambahan..."></textarea>
-            </div>
-          </div>
+      <div class="controls">
+        <select id="filterUploadMonev" onchange="renderMonevTable()">
+          <option value="">Semua Status Upload</option>
+          <option value="Sudah Upload">Sudah Upload</option>
+          <option value="Belum Upload">Belum Upload</option>
+        </select>
+        <input type="text" id="searchMonev" placeholder="Cari nama pegawai, NIP, satker asal, jabatan, atau unit..." oninput="onMonevSearchInput()" style="min-width:270px;" />
+        <button class="btn" id="btnRefreshMonev" onclick="refreshMonev()" title="Segarkan / tampilkan semua satker">↻ Refresh / Semua Satker</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Satuan Kerja Asal (Eselon II)</th>
+            <th>Unit Penugasan (Penempatan)</th>
+            <th>Jumlah ASN</th>
+            <th>Diperpanjang</th>
+            <th>Tidak Diperpanjang</th>
+            <th>Pending</th>
+            <th>Status Upload</th>
+            <th>Berkas Terunggah</th>
+          </tr>
+        </thead>
+        <tbody id="monevTbody"></tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--border);">
+      <div class="card-top">
+        <div>
+          <h2 id="monevDetailTitle">Rincian Data Pegawai (Baca-Saja)</h2>
+          <p id="monevDetailSubtitle">Menampilkan seluruh data pegawai atau sesuai Satuan Kerja Asal / pencarian yang dipilih.</p>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
-          <button id="btnSaveRecord" type="submit" class="btn btn-primary">Simpan Data</button>
-        </div>
-      </form>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Kategori</th>
+              <th>Nama Lengkap</th>
+              <th>NIP / NI PPPK</th>
+              <th>Pangkat / Golongan</th>
+              <th>Satuan Kerja Asal (Eselon II)</th>
+              <th>Jabatan Asal</th>
+              <th>Jabatan Penugasan</th>
+              <th>Unit Penugasan (Penempatan)</th>
+              <th>Nomor SK &amp; TMT</th>
+              <th>Status Konfirmasi</th>
+              <th>Catatan</th>
+              <th>Petugas</th>
+            </tr>
+          </thead>
+          <tbody id="monevPegawaiTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: REKAPAN & CETAK PDF -->
+  <section id="tab3" class="card hidden">
+    <div class="print-header">
+      <h2 id="printDocTitle">REKAPITULASI KONFIRMASI PERPANJANGAN PENUGASAN ASN TAHUN 2027</h2>
+      <p id="printDocScope">Cakupan: Seluruh Data</p>
+    </div>
+
+    <div class="card-top no-print">
+      <div>
+        <h2>Rekapan Detail Data Pegawai &amp; Cetak PDF</h2>
+        <p>Pilih cakupan <strong>Per Unit Kerja Asal</strong>, <strong>Per Unit Penugasan</strong>, atau <strong>Seluruh Data</strong> lalu klik <strong>Cetak / Simpan PDF</strong>.</p>
+      </div>
+      <div class="controls">
+        <select id="modeCetakRekap" onchange="onModeRekapChange()">
+          <option value="all">Cetak / Tampil: Seluruh Data</option>
+          <option value="asal">Cetak / Tampil: Per Unit Kerja Asal</option>
+          <option value="penugasan">Cetak / Tampil: Per Unit Penugasan</option>
+        </select>
+        <select id="pilihUnitRekap" class="hidden" onchange="renderRekapTable()"></select>
+        <select id="filterStatusRekap" onchange="renderRekapTable()">
+          <option value="">Semua Status</option>
+          <option value="🟢 Diperpanjang">🟢 Diperpanjang</option>
+          <option value="🔴 Tidak Diperpanjang">🔴 Tidak Diperpanjang</option>
+          <option value="🟡 Pending / Belum Konfirmasi">🟡 Pending / Belum Konfirmasi</option>
+        </select>
+        <button class="btn btn-primary" onclick="cetakPdfRekap()">🖨️ Cetak / Simpan PDF</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Kategori</th>
+            <th>Nama Lengkap</th>
+            <th>NIP / NI PPPK</th>
+            <th>Pangkat / Golongan</th>
+            <th>Satuan Kerja Asal (Eselon II)</th>
+            <th>Jabatan Asal</th>
+            <th>Jabatan Penugasan</th>
+            <th>Unit Penugasan (Penempatan)</th>
+            <th>Nomor SK</th>
+            <th>TMT Mulai - Akhir</th>
+            <th>Status Konfirmasi</th>
+            <th>Catatan Konfirmasi</th>
+            <th>Nama Petugas</th>
+          </tr>
+        </thead>
+        <tbody id="rekapTbody"></tbody>
+      </table>
+    </div>
+
+    <div class="print-footer">
+      <div>Dicetak melalui Sistem Monitoring &amp; Konfirmasi Perpanjangan Penugasan ASN 2027</div>
+      <div style="text-align:center;">
+        Jakarta, .................... 2026<br/>
+        <strong>Pejabat / Petugas Konfirmasi,</strong><br/><br/><br/>
+        ( ........................................ )
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL UPLOAD BERKAS -->
+<div id="uploadModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3>Upload Berkas Perpanjangan Satuan Kerja Asal</h3>
+    <div class="muted" id="modalSatkerLabel"></div>
+    <div class="modal-field">
+      <label for="fileInputUpload">Pilih Berkas (PDF / DOCX / JPG / PNG) *</label>
+      <input type="file" id="fileInputUpload" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="onFileSelected()" />
+      <div class="muted" style="margin-top:4px;">Status otomatis berubah menjadi <strong>Sudah Upload</strong> setelah berkas diunggah ke folder Google Drive tujuan.</div>
+    </div>
+    <div class="modal-field">
+      <label for="keteranganUpload">Keterangan / Catatan Berkas (Opsional)</label>
+      <input type="text" id="keteranganUpload" placeholder="Misal: Surat Usulan Perpanjangan Penugasan 2027" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="tutupModalUpload()">Batal</button>
+      <button class="btn btn-primary" id="btnKonfirmasiUpload" disabled onclick="prosesUploadBerkas()">📤 Unggah ke Folder</button>
     </div>
   </div>
+</div>
 
-  <script>
-    const BACKEND_URL = "https://script.google.com/macros/s/AKfycbyZiq4XbvVMG3TxRf3usFgdsnAZQrNj7E_z5X73ZDO-PDfMJxJ2oQUVfw2G3TDfSDoK/exec";
+<!-- MODAL EDIT DATA PEGAWAI -->
+<div id="editModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3>Edit Data Pegawai</h3>
+    <div class="muted">Perbarui informasi pegawai termasuk pemisahan Jabatan Asal dan Jabatan Penugasan.</div>
+    <input type="hidden" id="editId" />
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label>Kategori</label>
+        <select id="editKategori">
+          <option value="CPNS">CPNS</option>
+          <option value="PPPK">PPPK</option>
+          <option value="PNS">PNS</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>NIP / NI PPPK</label>
+        <input type="text" id="editNip" />
+      </div>
+    </div>
+    <div class="modal-field">
+      <label>Nama Lengkap</label>
+      <input type="text" id="editNama" />
+    </div>
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label>Pangkat / Golongan</label>
+        <input type="text" id="editPangkat" />
+      </div>
+      <div class="modal-field">
+        <label>Satuan Kerja Asal (Eselon II)</label>
+        <input type="text" id="editSatkerAsal" />
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label>Jabatan Asal</label>
+        <input type="text" id="editJabatanAsal" />
+      </div>
+      <div class="modal-field">
+        <label>Jabatan Penugasan</label>
+        <input type="text" id="editJabatanPenugasan" />
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label>Unit Penugasan (Penempatan)</label>
+        <input type="text" id="editUnitPenugasan" />
+      </div>
+      <div class="modal-field">
+        <label>Nomor SK</label>
+        <input type="text" id="editNoSk" />
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label>TMT Mulai</label>
+        <input type="text" id="editTmtMulai" />
+      </div>
+      <div class="modal-field">
+        <label>TMT Akhir</label>
+        <input type="text" id="editTmtAkhir" />
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label>Status Konfirmasi</label>
+        <select id="editStatus">
+          <option value="🟡 Pending / Belum Konfirmasi">🟡 Pending / Belum Konfirmasi</option>
+          <option value="🟢 Diperpanjang">🟢 Diperpanjang</option>
+          <option value="🔴 Tidak Diperpanjang">🔴 Tidak Diperpanjang</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Nama Petugas</label>
+        <input type="text" id="editPetugas" />
+      </div>
+    </div>
+    <div class="modal-field">
+      <label>Catatan Konfirmasi</label>
+      <input type="text" id="editCatatan" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="tutupModalEdit()">Batal</button>
+      <button class="btn btn-success" id="btnSimpanEdit" onclick="simpanEditPegawai()">Simpan Data Pegawai</button>
+    </div>
+  </div>
+</div>
 
-    let records = [];
+<!-- MODAL HAPUS DATA PEGAWAI -->
+<div id="deleteModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:420px;">
+    <h3>Hapus Data Pegawai Tidak Sesuai</h3>
+    <p class="muted" id="deleteTargetDesc" style="margin-top:6px;"></p>
+    <div class="modal-actions">
+      <button class="btn" onclick="tutupModalDelete()">Batal</button>
+      <button class="btn btn-danger" id="btnKonfirmasiHapus" onclick="konfirmasiHapusPegawai()">🗑️ Ya, Hapus Data</button>
+    </div>
+  </div>
+</div>
 
-    function showAlert(message, type = "info") {
-      const alertEl = document.getElementById("statusAlert");
-      const textEl = document.getElementById("statusAlertText");
-      alertEl.className = `alert show alert-${type}`;
-      textEl.textContent = message;
+<div class="toast" id="toast"></div>
+
+<script>
+  // URL Web App Google Apps Script Anda
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyZiq4XbvVMG3TxRf3usFgdsnAZQrNj7E_z5X73ZDO-PDfMJxJ2oQUVfw2G3TDfSDoK/exec"; // Ganti dengan URL /exec Anda jika berubah
+
+  const STORE = {
+    reguler: { records: [], uploads: {}, dirtyIds: new Set() },
+    optimalisasi: { records: [], uploads: {}, dirtyIds: new Set() }
+  };
+
+  let currentMode = "reguler";
+  let selectedSatkerTab1 = null;
+  let selectedMonevSatker = null;
+  let pendingDeleteId = null;
+
+  function activeData() {
+    return STORE[currentMode].records;
+  }
+
+  function activeUploads() {
+    return STORE[currentMode].uploads;
+  }
+
+  function activeDirty() {
+    return STORE[currentMode].dirtyIds;
+  }
+
+  async function loadAllData() {
+    const overlay = document.getElementById("loadingOverlay");
+    overlay.classList.remove("hidden");
+    try {
+      const res = await fetch(WEB_APP_URL);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal memuat data.");
+
+      STORE.reguler.records = json.reguler.records || [];
+      STORE.reguler.uploads = json.reguler.uploads || {};
+      STORE.reguler.dirtyIds.clear();
+
+      STORE.optimalisasi.records = json.optimalisasi.records || [];
+      STORE.optimalisasi.uploads = json.optimalisasi.uploads || {};
+      STORE.optimalisasi.dirtyIds.clear();
+
+      document.getElementById("countBadgeReguler").textContent = `${STORE.reguler.records.length} ASN`;
+      document.getElementById("countBadgeOptimalisasi").textContent = `${STORE.optimalisasi.records.length} ASN`;
+      document.getElementById("headerSubtitle").textContent =
+        `Dashboard Penugasan ASN Reguler (${STORE.reguler.records.length} ASN) & Optimalisasi (${STORE.optimalisasi.records.length} ASN) Terintegrasi`;
+
+      refreshAllViews();
+      showToast("✅ Data Reguler & Optimalisasi berhasil dimuat");
+    } catch (err) {
+      document.getElementById("loadingSubtext").textContent = "Error: " + err.message;
+      showToast("❌ Gagal memuat data: " + err.message);
+    } finally {
+      overlay.classList.add("hidden");
+    }
+  }
+
+  function switchPenugasanMode(mode) {
+    if (currentMode === mode) return;
+    currentMode = mode;
+    selectedSatkerTab1 = null;
+    selectedMonevSatker = null;
+
+    const btnReg = document.getElementById("btnModeReguler");
+    const btnOpt = document.getElementById("btnModeOptimalisasi");
+    const info = document.getElementById("activePenugasanInfo");
+
+    if (mode === "reguler") {
+      btnReg.classList.add("active");
+      btnOpt.classList.remove("active", "opt-active");
+      info.innerHTML = 'Mode Aktif: <strong>Penugasan ASN Reguler</strong> • Sheet &amp; Folder Reguler';
+    } else {
+      btnReg.classList.remove("active");
+      btnOpt.classList.add("active", "opt-active");
+      info.innerHTML = 'Mode Aktif: <strong>Penugasan ASN Optimalisasi</strong> • Sheet &amp; Folder Optimalisasi';
     }
 
-    function hideAlert() {
-      const alertEl = document.getElementById("statusAlert");
-      alertEl.className = "alert";
+    document.getElementById("satkerListView").classList.remove("hidden");
+    document.getElementById("satkerDetailView").classList.add("hidden");
+    refreshAllViews();
+  }
+
+  function refreshAllViews() {
+    updateSummary();
+    renderSatkerListTab1();
+    if (selectedSatkerTab1) renderPegawaiSatker();
+    renderMonevTable();
+    renderMonevPegawai();
+    onModeRekapChange();
+  }
+
+  function updateSummary() {
+    const list = activeData();
+    const uploads = activeUploads();
+    const total = list.length;
+    const ext = list.filter(x => x.status === "🟢 Diperpanjang").length;
+    const noExt = list.filter(x => x.status === "🔴 Tidak Diperpanjang").length;
+    const pend = list.filter(x => x.status === "🟡 Pending / Belum Konfirmasi").length;
+
+    const satkers = [...new Set(list.map(x => x.satkerAsal))];
+    const uploadedCount = satkers.filter(s => uploads[s]).length;
+
+    document.getElementById("sumTotal").textContent = total;
+    document.getElementById("sumExt").textContent = ext;
+    document.getElementById("sumNoExt").textContent = noExt;
+    document.getElementById("sumPend").textContent = pend;
+    document.getElementById("sumUpload").textContent = `${uploadedCount} / ${satkers.length}`;
+  }
+
+  function showTab(tabId) {
+    ["tab1", "tab2", "tab3"].forEach(id => {
+      document.getElementById(id).classList.toggle("hidden", id !== tabId);
+    });
+    ["btnTab1", "btnTab2", "btnTab3"].forEach((btnId, idx) => {
+      document.getElementById(btnId).classList.toggle("active", `tab${idx + 1}` === tabId);
+    });
+    if (tabId === "tab2") {
+      renderMonevTable();
+      renderMonevPegawai();
+    } else if (tabId === "tab3") {
+      onModeRekapChange();
+    }
+  }
+
+  // ==================== TAB 1 ====================
+  function renderSatkerListTab1() {
+    const q = (document.getElementById("searchSatkerTab1").value || "").toLowerCase();
+    const list = activeData();
+    const uploads = activeUploads();
+
+    const groups = {};
+    list.forEach(p => {
+      if (!groups[p.satkerAsal]) groups[p.satkerAsal] = [];
+      groups[p.satkerAsal].push(p);
+    });
+
+    const satkerNames = Object.keys(groups).sort().filter(s => s.toLowerCase().includes(q));
+    const tbody = document.getElementById("satkerListTbody");
+    tbody.innerHTML = "";
+
+    satkerNames.forEach((satker, idx) => {
+      const items = groups[satker];
+      const done = items.filter(x => x.status !== "🟡 Pending / Belum Konfirmasi").length;
+      const up = uploads[satker];
+      const badgeHtml = up
+        ? `<span class="badge badge-ok">Sudah Upload</span> <a href="${up.fileUrl}" target="_blank" class="muted">(${escapeHtml(up.fileName)})</a>`
+        : `<span class="badge badge-no">Belum Upload</span>`;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td><span class="satker-link" onclick="bukaDetailSatker('${escapeAttr(satker)}')">${escapeHtml(satker)}</span></td>
+        <td><strong>${items.length}</strong> ASN</td>
+        <td>${done} / ${items.length} terkonfirmasi</td>
+        <td>${badgeHtml}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function bukaDetailSatker(satker) {
+    selectedSatkerTab1 = satker;
+    document.getElementById("satkerListView").classList.add("hidden");
+    document.getElementById("satkerDetailView").classList.remove("hidden");
+    document.getElementById("detailSatkerTitle").textContent = satker;
+    updateUploadBanner();
+    updateDirtyCounter();
+    renderPegawaiSatker();
+  }
+
+  function kembaliKeDaftarSatker() {
+    selectedSatkerTab1 = null;
+    document.getElementById("satkerDetailView").classList.add("hidden");
+    document.getElementById("satkerListView").classList.remove("hidden");
+    renderSatkerListTab1();
+  }
+
+  function updateUploadBanner() {
+    const up = activeUploads()[selectedSatkerTab1];
+    const banner = document.getElementById("uploadInfoBanner");
+    if (up) {
+      banner.innerHTML = `
+        <div>
+          <span class="badge badge-ok">Sudah Upload</span>
+          <strong>${escapeHtml(up.fileName)}</strong>
+          ${up.keterangan ? ` — <span class="muted">${escapeHtml(up.keterangan)}</span>` : ""}
+          <span class="muted">(${escapeHtml(up.uploadedAt)})</span>
+        </div>
+        <a href="${up.fileUrl}" target="_blank" class="btn">📄 Lihat Berkas di Drive</a>
+      `;
+    } else {
+      banner.innerHTML = `
+        <div><span class="badge badge-no">Belum Upload</span> Belum ada berkas surat usulan perpanjangan yang diunggah untuk satuan kerja ini.</div>
+      `;
+    }
+  }
+
+  function renderPegawaiSatker() {
+    const q = (document.getElementById("searchPegawai").value || "").toLowerCase();
+    const stFilter = document.getElementById("filterStatusSatker").value;
+    const dirty = activeDirty();
+
+    const rows = activeData().filter(p => {
+      if (p.satkerAsal !== selectedSatkerTab1) return false;
+      if (stFilter && p.status !== stFilter) return false;
+      if (q) {
+        const hay = `${p.nama} ${p.nip} ${p.jabatanAsal} ${p.jabatanPenugasan} ${p.unitPenugasan}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById("pegawaiSatkerTbody");
+    tbody.innerHTML = "";
+
+    rows.forEach((p, idx) => {
+      const tr = document.createElement("tr");
+      if (dirty.has(p.id)) tr.classList.add("row-dirty");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td><strong>${escapeHtml(p.kategori)}</strong></td>
+        <td><strong>${escapeHtml(p.nama)}</strong><br/><span class="muted">${escapeHtml(p.nip)}</span></td>
+        <td>${escapeHtml(p.pangkat)}</td>
+        <td>${escapeHtml(p.satkerAsal)}</td>
+        <td>${escapeHtml(p.jabatanAsal)}</td>
+        <td>${escapeHtml(p.jabatanPenugasan)}</td>
+        <td>${escapeHtml(p.unitPenugasan)}</td>
+        <td>${escapeHtml(p.noSk)}<br/><span class="muted">${escapeHtml(p.tmtMulai)} s.d. ${escapeHtml(p.tmtAkhir)}</span></td>
+        <td>
+          <select onchange="onChangeStatus(${p.id}, this.value)">
+            <option value="🟡 Pending / Belum Konfirmasi" ${p.status === "🟡 Pending / Belum Konfirmasi" ? "selected" : ""}>🟡 Pending / Belum Konfirmasi</option>
+            <option value="🟢 Diperpanjang" ${p.status === "🟢 Diperpanjang" ? "selected" : ""}>🟢 Diperpanjang</option>
+            <option value="🔴 Tidak Diperpanjang" ${p.status === "🔴 Tidak Diperpanjang" ? "selected" : ""}>🔴 Tidak Diperpanjang</option>
+          </select>
+        </td>
+        <td><input type="text" value="${escapeAttr(p.catatan)}" placeholder="Catatan..." onchange="onChangeCatatan(${p.id}, this.value)" style="width:140px;" /></td>
+        <td><input type="text" value="${escapeAttr(p.petugas)}" placeholder="Petugas..." onchange="onChangePetugas(${p.id}, this.value)" style="width:105px;" /></td>
+        <td style="white-space:nowrap;">
+          <button class="btn" onclick="bukaModalEdit(${p.id})" title="Edit Data">✏️</button>
+          <button class="btn btn-danger" onclick="bukaModalDelete(${p.id})" title="Hapus Data">🗑️</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function onChangeStatus(id, val) {
+    const item = activeData().find(x => x.id === id);
+    if (!item) return;
+    item.status = val;
+    activeDirty().add(id);
+    updateDirtyCounter();
+    updateSummary();
+    renderPegawaiSatker();
+  }
+
+  function onChangeCatatan(id, val) {
+    const item = activeData().find(x => x.id === id);
+    if (!item) return;
+    item.catatan = val;
+    activeDirty().add(id);
+    updateDirtyCounter();
+  }
+
+  function onChangePetugas(id, val) {
+    const item = activeData().find(x => x.id === id);
+    if (!item) return;
+    item.petugas = val;
+    activeDirty().add(id);
+    updateDirtyCounter();
+  }
+
+  function updateDirtyCounter() {
+    document.getElementById("dirtyCounter").textContent = activeDirty().size;
+  }
+
+  async function simpanKonfirmasiSatker() {
+    const dirty = activeDirty();
+    if (dirty.size === 0) {
+      showToast("ℹ️ Tidak ada perubahan status untuk disimpan");
+      return;
     }
 
-    function normalizeRecord(item, index) {
-      return {
-        id: item.id || item.nip || `row-${index + 1}`,
-        nip: item.nip || item.NIP || "-",
-        nama: item.nama || item.nama_lengkap || item.namaLengkap || "-",
-        jabatanAsal: item.jabatanAsal || item.jabatan_asal || "-",
-        jabatanPenugasan: item.jabatanPenugasan || item.jabatan_penugasan || "-",
-        unitPenugasan: item.unitPenugasan || item.unit_penugasan || "",
-        akhirPenugasan: item.akhirPenugasan || item.akhir_penugasan || "",
-        usulanPerpanjangan: item.usulanPerpanjangan || item.usulan_perpanjangan || "",
-        statusKonfirmasi: item.statusKonfirmasi || item.status_konfirmasi || item.status || "Menunggu Konfirmasi",
-        catatan: item.catatan || item.keterangan || ""
-      };
+    const btn = document.getElementById("btnSimpanKonfirmasi");
+    btn.disabled = true;
+    try {
+      const updates = activeData()
+        .filter(p => dirty.has(p.id))
+        .map(p => ({ id: p.id, status: p.status, catatan: p.catatan, petugas: p.petugas }));
+
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "saveConfirmations",
+          mode: currentMode,
+          updates: updates
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal menyimpan.");
+
+      dirty.clear();
+      updateDirtyCounter();
+      renderPegawaiSatker();
+      showToast(`✅ ${json.updatedCount} data berhasil disimpan ke Spreadsheet (${currentMode.toUpperCase()})`);
+    } catch (err) {
+      showToast("❌ Gagal menyimpan: " + err.message);
+    } finally {
+      btn.disabled = false;
     }
+  }
 
-    async function refreshMonev() {
-      const btn = document.getElementById("btnRefreshMonev");
-      const spinner = document.getElementById("refreshSpinner");
-      btn.disabled = true;
-      spinner.style.display = "inline-block";
-      hideAlert();
+  // ==================== UPLOAD BERKAS ====================
+  function bukaModalUpload() {
+    document.getElementById("modalSatkerLabel").textContent = `Satker: ${selectedSatkerTab1} (${currentMode.toUpperCase()})`;
+    document.getElementById("fileInputUpload").value = "";
+    document.getElementById("keteranganUpload").value = "";
+    document.getElementById("btnKonfirmasiUpload").disabled = true;
+    document.getElementById("uploadModal").classList.remove("hidden");
+  }
 
+  function tutupModalUpload() {
+    document.getElementById("uploadModal").classList.add("hidden");
+  }
+
+  function onFileSelected() {
+    const f = document.getElementById("fileInputUpload").files[0];
+    document.getElementById("btnKonfirmasiUpload").disabled = !f;
+  }
+
+  function prosesUploadBerkas() {
+    const fileInput = document.getElementById("fileInputUpload");
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    const btn = document.getElementById("btnKonfirmasiUpload");
+    btn.disabled = true;
+    btn.textContent = "⏳ Mengunggah...";
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
       try {
-        const response = await fetch(`${BACKEND_URL}?action=getData&_t=${Date.now()}`, {
-          method: "GET"
+        const base64Data = e.target.result.split(",")[1];
+        const keterangan = document.getElementById("keteranganUpload").value.trim();
+
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "uploadBerkas",
+            mode: currentMode,
+            satkerAsal: selectedSatkerTab1,
+            fileName: file.name,
+            mimeType: file.type,
+            base64Data: base64Data,
+            keterangan: keterangan
+          })
         });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Gagal upload berkas.");
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const result = await response.json();
-        const rawList = Array.isArray(result)
-          ? result
-          : Array.isArray(result.data)
-          ? result.data
-          : [];
-
-        records = rawList.map((item, idx) => normalizeRecord(item, idx));
-        renderStats();
-        renderTable();
-
-        const nowLabel = new Date().toLocaleString("id-ID", {
-          dateStyle: "medium",
-          timeStyle: "short"
-        });
-        document.getElementById("lastSyncInfo").textContent = `Sinkronisasi terakhir: ${nowLabel}`;
-        showAlert("Data monitoring berhasil dimuat dari backend.", "success");
+        activeUploads()[selectedSatkerTab1] = json.uploadInfo;
+        updateUploadBanner();
+        updateSummary();
+        tutupModalUpload();
+        showToast("✅ Berkas berhasil diunggah ke Google Drive");
       } catch (err) {
-        console.error(err);
-        showAlert(
-          `Gagal mengambil data dari backend (${err.message}). Pastikan deployment Google Apps Script mengizinkan akses dan mengembalikan JSON.`,
-          "warning"
-        );
-        renderStats();
-        renderTable();
+        showToast("❌ Gagal upload: " + err.message);
       } finally {
         btn.disabled = false;
-        spinner.style.display = "none";
+        btn.textContent = "📤 Unggah ke Folder";
       }
-    }
+    };
+    reader.readAsDataURL(file);
+  }
 
-    function renderStats() {
-      const total = records.length;
-      const pending = records.filter((r) => r.statusKonfirmasi === "Menunggu Konfirmasi").length;
-      const approved = records.filter((r) => r.statusKonfirmasi === "Disetujui").length;
-      const rejected = records.filter((r) => r.statusKonfirmasi === "Tidak Diperpanjang").length;
+  // ==================== EDIT & HAPUS PEGAWAI ====================
+  function bukaModalEdit(id) {
+    const p = activeData().find(x => x.id === id);
+    if (!p) return;
+    document.getElementById("editId").value = p.id;
+    document.getElementById("editKategori").value = p.kategori;
+    document.getElementById("editNip").value = p.nip;
+    document.getElementById("editNama").value = p.nama;
+    document.getElementById("editPangkat").value = p.pangkat;
+    document.getElementById("editSatkerAsal").value = p.satkerAsal;
+    document.getElementById("editJabatanAsal").value = p.jabatanAsal;
+    document.getElementById("editJabatanPenugasan").value = p.jabatanPenugasan;
+    document.getElementById("editUnitPenugasan").value = p.unitPenugasan;
+    document.getElementById("editNoSk").value = p.noSk;
+    document.getElementById("editTmtMulai").value = p.tmtMulai;
+    document.getElementById("editTmtAkhir").value = p.tmtAkhir;
+    document.getElementById("editStatus").value = p.status;
+    document.getElementById("editPetugas").value = p.petugas;
+    document.getElementById("editCatatan").value = p.catatan;
+    document.getElementById("editModal").classList.remove("hidden");
+  }
 
-      document.getElementById("statTotal").textContent = total;
-      document.getElementById("statPending").textContent = pending;
-      document.getElementById("statApproved").textContent = approved;
-      document.getElementById("statRejected").textContent = rejected;
-    }
+  function tutupModalEdit() {
+    document.getElementById("editModal").classList.add("hidden");
+  }
 
-    function getStatusBadge(status) {
-      if (status === "Disetujui") {
-        return `<span class="badge badge-approved">${escapeHtml(status)}</span>`;
-      }
-      if (status === "Tidak Diperpanjang") {
-        return `<span class="badge badge-rejected">${escapeHtml(status)}</span>`;
-      }
-      return `<span class="badge badge-pending">${escapeHtml(status || "Menunggu Konfirmasi")}</span>`;
-    }
+  async function simpanEditPegawai() {
+    const id = Number(document.getElementById("editId").value);
+    const p = activeData().find(x => x.id === id);
+    if (!p) return;
 
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
+    const updated = {
+      id: id,
+      kategori: document.getElementById("editKategori").value,
+      nip: document.getElementById("editNip").value.trim(),
+      nama: document.getElementById("editNama").value.trim(),
+      pangkat: document.getElementById("editPangkat").value.trim(),
+      satkerAsal: document.getElementById("editSatkerAsal").value.trim(),
+      jabatanAsal: document.getElementById("editJabatanAsal").value.trim(),
+      jabatanPenugasan: document.getElementById("editJabatanPenugasan").value.trim(),
+      unitPenugasan: document.getElementById("editUnitPenugasan").value.trim(),
+      noSk: document.getElementById("editNoSk").value.trim(),
+      tmtMulai: document.getElementById("editTmtMulai").value.trim(),
+      tmtAkhir: document.getElementById("editTmtAkhir").value.trim(),
+      status: document.getElementById("editStatus").value,
+      petugas: document.getElementById("editPetugas").value.trim(),
+      catatan: document.getElementById("editCatatan").value.trim()
+    };
 
-    function renderTable() {
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
-      const statusFilter = document.getElementById("statusFilter").value;
-      const tbody = document.getElementById("tableBody");
-
-      const filtered = records.filter((r) => {
-        const matchStatus = !statusFilter || r.statusKonfirmasi === statusFilter;
-        const haystack = [
-          r.nip,
-          r.nama,
-          r.jabatanAsal,
-          r.jabatanPenugasan,
-          r.unitPenugasan,
-          r.catatan
-        ]
-          .join(" ")
-          .toLowerCase();
-        const matchQuery = !query || haystack.includes(query);
-        return matchStatus && matchQuery;
+    const btn = document.getElementById("btnSimpanEdit");
+    btn.disabled = true;
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "updateRecord",
+          mode: currentMode,
+          record: updated
+        })
       });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal update data.");
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" class="empty-state">Tidak ada data penugasan yang sesuai dengan filter saat ini.</td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = filtered
-        .map(
-          (r, index) => `
-          <tr>
-            <td>${index + 1}</td>
-            <td>
-              <strong>${escapeHtml(r.nama)}</strong>
-              <span class="sub-text">NIP: ${escapeHtml(r.nip)}</span>
-            </td>
-            <td>${escapeHtml(r.jabatanAsal)}</td>
-            <td>
-              <strong>${escapeHtml(r.jabatanPenugasan)}</strong>
-              ${r.unitPenugasan ? `<span class="sub-text">${escapeHtml(r.unitPenugasan)}</span>` : ""}
-            </td>
-            <td>
-              <div>Akhir: ${escapeHtml(r.akhirPenugasan || "-")}</div>
-              <span class="sub-text">Usulan: ${escapeHtml(r.usulanPerpanjangan || "-")}</span>
-            </td>
-            <td>${getStatusBadge(r.statusKonfirmasi)}</td>
-            <td>${escapeHtml(r.catatan || "-")}</td>
-            <td>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="editRecord('${escapeHtml(r.id)}')">
-                Konfirmasi / Edit
-              </button>
-            </td>
-          </tr>
-        `
-        )
-        .join("");
+      Object.assign(p, updated);
+      activeDirty().delete(id);
+      updateDirtyCounter();
+      updateSummary();
+      renderPegawaiSatker();
+      tutupModalEdit();
+      showToast("✅ Data pegawai berhasil diperbarui");
+    } catch (err) {
+      showToast("❌ Gagal memperbarui: " + err.message);
+    } finally {
+      btn.disabled = false;
     }
+  }
 
-    function openModal(record = null) {
-      const modal = document.getElementById("formModal");
-      document.getElementById("modalTitle").textContent = record
-        ? "Konfirmasi / Ubah Data Penugasan ASN 2027"
-        : "Tambah / Konfirmasi Penugasan ASN 2027";
+  function bukaModalDelete(id) {
+    const p = activeData().find(x => x.id === id);
+    if (!p) return;
+    pendingDeleteId = id;
+    document.getElementById("deleteTargetDesc").textContent =
+      `Hapus data pegawai ${p.nama} (${p.nip}) secara permanen dari Spreadsheet?`;
+    document.getElementById("deleteModal").classList.remove("hidden");
+  }
 
-      document.getElementById("recordId").value = record ? record.id : "";
-      document.getElementById("nip").value = record ? record.nip : "";
-      document.getElementById("nama").value = record ? record.nama : "";
-      document.getElementById("jabatanAsal").value = record ? record.jabatanAsal : "";
-      document.getElementById("jabatanPenugasan").value = record ? record.jabatanPenugasan : "";
-      document.getElementById("unitPenugasan").value = record ? record.unitPenugasan : "";
-      document.getElementById("akhirPenugasan").value = record ? record.akhirPenugasan : "";
-      document.getElementById("usulanPerpanjangan").value = record ? record.usulanPerpanjangan : "";
-      document.getElementById("statusKonfirmasi").value = record
-        ? record.statusKonfirmasi
-        : "Menunggu Konfirmasi";
-      document.getElementById("catatan").value = record ? record.catatan : "";
+  function tutupModalDelete() {
+    pendingDeleteId = null;
+    document.getElementById("deleteModal").classList.add("hidden");
+  }
 
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
+  async function konfirmasiHapusPegawai() {
+    if (!pendingDeleteId) return;
+    const btn = document.getElementById("btnKonfirmasiHapus");
+    btn.disabled = true;
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "deleteRecord",
+          mode: currentMode,
+          id: pendingDeleteId
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal menghapus data.");
+
+      STORE[currentMode].records = activeData().filter(x => x.id !== pendingDeleteId);
+      activeDirty().delete(pendingDeleteId);
+      document.getElementById("countBadgeReguler").textContent = `${STORE.reguler.records.length} ASN`;
+      document.getElementById("countBadgeOptimalisasi").textContent = `${STORE.optimalisasi.records.length} ASN`;
+
+      updateDirtyCounter();
+      updateSummary();
+      renderPegawaiSatker();
+      tutupModalDelete();
+      showToast("🗑️ Data pegawai berhasil dihapus");
+    } catch (err) {
+      showToast("❌ Gagal menghapus: " + err.message);
+    } finally {
+      btn.disabled = false;
     }
+  }
 
-    function closeModal() {
-      const modal = document.getElementById("formModal");
-      modal.classList.remove("open");
-      modal.setAttribute("aria-hidden", "true");
-    }
+  // ==================== TAB 2: MONEV ====================
+  function onMonevSearchInput() {
+    renderMonevTable();
+    renderMonevPegawai();
+  }
 
-    function editRecord(id) {
-      const found = records.find((r) => String(r.id) === String(id));
-      if (found) {
-        openModal(found);
-      }
-    }
+  function refreshMonev() {
+    selectedMonevSatker = null;
+    document.getElementById("filterUploadMonev").value = "";
+    document.getElementById("searchMonev").value = "";
+    renderMonevTable();
+    renderMonevPegawai();
+  }
 
-    async function handleFormSubmit(event) {
-      event.preventDefault();
-      const saveBtn = document.getElementById("btnSaveRecord");
-      saveBtn.disabled = true;
+  function toggleMonevSatker(satker) {
+    selectedMonevSatker = selectedMonevSatker === satker ? null : satker;
+    renderMonevTable();
+    renderMonevPegawai();
+  }
 
-      const payload = {
-        action: "saveRecord",
-        id: document.getElementById("recordId").value.trim(),
-        nip: document.getElementById("nip").value.trim(),
-        nama: document.getElementById("nama").value.trim(),
-        jabatanAsal: document.getElementById("jabatanAsal").value.trim(),
-        jabatanPenugasan: document.getElementById("jabatanPenugasan").value.trim(),
-        unitPenugasan: document.getElementById("unitPenugasan").value.trim(),
-        akhirPenugasan: document.getElementById("akhirPenugasan").value,
-        usulanPerpanjangan: document.getElementById("usulanPerpanjangan").value,
-        statusKonfirmasi: document.getElementById("statusKonfirmasi").value,
-        catatan: document.getElementById("catatan").value.trim()
-      };
+  function renderMonevTable() {
+    const fUpload = document.getElementById("filterUploadMonev").value;
+    const q = (document.getElementById("searchMonev").value || "").toLowerCase();
+    const list = activeData();
+    const uploads = activeUploads();
 
-      try {
-        await fetch(BACKEND_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        closeModal();
-        showAlert("Perintah penyimpanan telah dikirim ke backend. Memperbarui data...", "info");
-        setTimeout(() => {
-          refreshMonev();
-        }, 1000);
-      } catch (err) {
-        console.error(err);
-        showAlert(`Gagal mengirim data ke backend: ${err.message}`, "danger");
-      } finally {
-        saveBtn.disabled = false;
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      refreshMonev();
+    const groups = {};
+    list.forEach(p => {
+      if (!groups[p.satkerAsal]) groups[p.satkerAsal] = [];
+      groups[p.satkerAsal].push(p);
     });
-  </script>
+
+    let satkers = Object.keys(groups).sort();
+    if (selectedMonevSatker) {
+      satkers = satkers.filter(s => s === selectedMonevSatker);
+    }
+
+    const tbody = document.getElementById("monevTbody");
+    tbody.innerHTML = "";
+
+    let rowNo = 0;
+    satkers.forEach(satker => {
+      const items = groups[satker];
+      const up = uploads[satker];
+      const statusUpText = up ? "Sudah Upload" : "Belum Upload";
+
+      if (fUpload && statusUpText !== fUpload) return;
+      if (q) {
+        const matchSatker = satker.toLowerCase().includes(q);
+        const matchEmp = items.some(x =>
+          `${x.nama} ${x.nip} ${x.jabatanAsal} ${x.unitPenugasan}`.toLowerCase().includes(q)
+        );
+        if (!matchSatker && !matchEmp) return;
+      }
+
+      rowNo++;
+      const ext = items.filter(x => x.status === "🟢 Diperpanjang").length;
+      const noExt = items.filter(x => x.status === "🔴 Tidak Diperpanjang").length;
+      const pend = items.filter(x => x.status === "🟡 Pending / Belum Konfirmasi").length;
+      const units = [...new Set(items.map(x => x.unitPenugasan))].slice(0, 3).join("; ") +
+        ([...new Set(items.map(x => x.unitPenugasan))].length > 3 ? " (+ lainnya)" : "");
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${rowNo}</td>
+        <td><span class="satker-link" onclick="toggleMonevSatker('${escapeAttr(satker)}')">${escapeHtml(satker)}</span></td>
+        <td>${escapeHtml(units)}</td>
+        <td><strong>${items.length}</strong></td>
+        <td style="color:var(--green); font-weight:700;">${ext}</td>
+        <td style="color:var(--red); font-weight:700;">${noExt}</td>
+        <td style="color:var(--amber); font-weight:700;">${pend}</td>
+        <td>${up ? '<span class="badge badge-ok">Sudah Upload</span>' : '<span class="badge badge-no">Belum Upload</span>'}</td>
+        <td>${up ? `<a href="${up.fileUrl}" target="_blank">${escapeHtml(up.fileName)}</a>` : "-"}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderMonevPegawai() {
+    const q = (document.getElementById("searchMonev").value || "").toLowerCase();
+    const rows = activeData().filter(p => {
+      if (selectedMonevSatker && p.satkerAsal !== selectedMonevSatker) return false;
+      if (q) {
+        const hay = `${p.nama} ${p.nip} ${p.satkerAsal} ${p.jabatanAsal} ${p.jabatanPenugasan} ${p.unitPenugasan}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById("monevDetailTitle").textContent = selectedMonevSatker
+      ? `Rincian Pegawai — ${selectedMonevSatker} (${rows.length} ASN)`
+      : `Rincian Data Pegawai (Baca-Saja — ${rows.length} ASN)`;
+
+    const tbody = document.getElementById("monevPegawaiTbody");
+    tbody.innerHTML = "";
+    rows.forEach((p, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>${escapeHtml(p.kategori)}</td>
+        <td><strong>${escapeHtml(p.nama)}</strong></td>
+        <td>${escapeHtml(p.nip)}</td>
+        <td>${escapeHtml(p.pangkat)}</td>
+        <td>${escapeHtml(p.satkerAsal)}</td>
+        <td>${escapeHtml(p.jabatanAsal)}</td>
+        <td>${escapeHtml(p.jabatanPenugasan)}</td>
+        <td>${escapeHtml(p.unitPenugasan)}</td>
+        <td>${escapeHtml(p.noSk)}<br/><span class="muted">${escapeHtml(p.tmtMulai)} - ${escapeHtml(p.tmtAkhir)}</span></td>
+        <td>${escapeHtml(p.status)}</td>
+        <td>${escapeHtml(p.catatan)}</td>
+        <td>${escapeHtml(p.petugas)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ==================== TAB 3: REKAPAN & PDF ====================
+  function onModeRekapChange() {
+    const mode = document.getElementById("modeCetakRekap").value;
+    const selUnit = document.getElementById("pilihUnitRekap");
+    const list = activeData();
+
+    if (mode === "all") {
+      selUnit.classList.add("hidden");
+    } else {
+      selUnit.classList.remove("hidden");
+      const units = [...new Set(list.map(p => mode === "asal" ? p.satkerAsal : p.unitPenugasan))].sort();
+      selUnit.innerHTML = units.map(u => `<option value="${escapeAttr(u)}">${escapeHtml(u)}</option>`).join("");
+    }
+    renderRekapTable();
+  }
+
+  function renderRekapTable() {
+    const mode = document.getElementById("modeCetakRekap").value;
+    const unitVal = document.getElementById("pilihUnitRekap").value;
+    const stVal = document.getElementById("filterStatusRekap").value;
+
+    const rows = activeData().filter(p => {
+      if (mode === "asal" && p.satkerAsal !== unitVal) return false;
+      if (mode === "penugasan" && p.unitPenugasan !== unitVal) return false;
+      if (stVal && p.status !== stVal) return false;
+      return true;
+    });
+
+    const modeLabel = currentMode === "reguler" ? "PENUGASAN ASN REGULER" : "PENUGASAN ASN OPTIMALISASI";
+    document.getElementById("printDocTitle").textContent =
+      `REKAPITULASI KONFIRMASI PERPANJANGAN ${modeLabel} TAHUN 2027`;
+    document.getElementById("printDocScope").textContent =
+      mode === "all" ? `Cakupan: Seluruh Data (${rows.length} ASN)` : `Cakupan: ${unitVal} (${rows.length} ASN)`;
+
+    const tbody = document.getElementById("rekapTbody");
+    tbody.innerHTML = "";
+    rows.forEach((p, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>${escapeHtml(p.kategori)}</td>
+        <td>${escapeHtml(p.nama)}</td>
+        <td>${escapeHtml(p.nip)}</td>
+        <td>${escapeHtml(p.pangkat)}</td>
+        <td>${escapeHtml(p.satkerAsal)}</td>
+        <td>${escapeHtml(p.jabatanAsal)}</td>
+        <td>${escapeHtml(p.jabatanPenugasan)}</td>
+        <td>${escapeHtml(p.unitPenugasan)}</td>
+        <td>${escapeHtml(p.noSk)}</td>
+        <td>${escapeHtml(p.tmtMulai)} - ${escapeHtml(p.tmtAkhir)}</td>
+        <td>${escapeHtml(p.status)}</td>
+        <td>${escapeHtml(p.catatan)}</td>
+        <td>${escapeHtml(p.petugas)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function cetakPdfRekap() {
+    window.print();
+  }
+
+  // ==================== HELPERS ====================
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3500);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str).replace(/'/g, "&#39;");
+  }
+
+  window.addEventListener("DOMContentLoaded", loadAllData);
+</script>
 </body>
 </html>
