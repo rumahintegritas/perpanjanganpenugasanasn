@@ -3,700 +3,851 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitoring & Konfirmasi Perpanjangan ASN 2027</title>
+  <title>MONITORING &amp; KONFIRMASI PERPANJANGAN PENUGASAN ASN 2027</title>
   <style>
     :root {
-      --navy: #16325c;
-      --navy-light: #244b85;
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --border: #d8dde6;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --green: #15803d;
-      --green-bg: #dcfce7;
-      --red: #b91c1c;
-      --red-bg: #fee2e2;
-      --amber: #b45309;
-      --amber-bg: #fef3c7;
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-header: #0f172a;
+      --bg-header-subtle: #1e293b;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --accent-primary: #1d4ed8;
+      --accent-primary-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+      --warning-bg: #fffbeb;
+      --warning-text: #92400e;
+      --warning-border: #fde68a;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+      --danger-border: #fecaca;
+      --info-bg: #f0f9ff;
+      --info-text: #075985;
+      --info-border: #bae6fd;
     }
-    * { box-sizing: border-box; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13px;
+      padding: 0;
     }
-    header {
-      background: var(--navy);
-      color: #fff;
-      padding: 14px 22px;
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* Header Banner */
+    .app-header {
+      background: linear-gradient(135deg, var(--bg-header) 0%, var(--bg-header-subtle) 100%);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
     }
-    header h1 { margin: 0; font-size: 17px; font-weight: 700; }
-    header p { margin: 3px 0 0; font-size: 12px; color: #cbd5e1; }
+
+    .app-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .app-subtitle {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Buttons */
     .btn {
-      border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 7px 13px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-    }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-light { background: #fff; color: var(--navy); border-color: #cbd5e1; }
-    .btn-light:hover:not(:disabled) { background: #f8fafc; }
-    .btn-success { background: var(--green); color: #fff; }
-    .btn-success:hover:not(:disabled) { background: #166534; }
-
-    .container { max-width: 1400px; margin: 18px auto; padding: 0 16px 40px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .tab-btn {
-      background: #fff;
-      border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 6px;
-      cursor: pointer;
+      padding: 9px 15px;
+      font-size: 0.875rem;
       font-weight: 600;
-      color: var(--muted);
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    .kpi-grid {
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: #f8fafc;
+    }
+
+    .btn-header-light {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-header-light:hover {
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Summary Cards */
+    .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
     }
-    .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-    .kpi-card .label { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .kpi-card .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 16px;
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
-    .card-header {
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--text-main);
+    }
+
+    /* Toolbar / Filter Bar */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
+      gap: 12px;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
-    .card-header h2 { margin: 0; font-size: 15px; color: var(--navy); }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    select, input[type="text"] {
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 13px;
-      background: #fff;
-    }
-    select.satker-select { min-width: 320px; max-width: 100%; font-weight: 600; }
-
-    /* Daftar cepat Satuan Kerja Asal di Tab 1 */
-    .satker-quick-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .satker-chips {
+    .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-      max-height: 110px;
-      overflow-y: auto;
+      gap: 10px;
+      flex: 1;
     }
-    .chip {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 12px;
-      cursor: pointer;
-      color: var(--text);
-    }
-    .chip:hover { border-color: var(--navy); background: #eff6ff; }
-    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { border-bottom: 1px solid #e5e7eb; padding: 8px 9px; text-align: left; vertical-align: top; }
-    th { background: #f8fafc; color: var(--navy); font-weight: 700; white-space: nowrap; }
-    tr:hover td { background: #f9fafb; }
+    .input-control,
+    .select-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.875rem;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .input-control {
+      min-width: 230px;
+    }
+
+    .input-control:focus,
+    .select-control:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    /* Status Alert Banner */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .alert.show {
+      display: flex;
+    }
+
+    .alert-info {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border: 1px solid var(--info-border);
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .alert-warning {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid var(--warning-border);
+    }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    /* Table */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    thead {
+      background-color: #f8fafc;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    th {
+      padding: 12px 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .sub-text {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 0.75rem;
       font-weight: 600;
       white-space: nowrap;
     }
-    .badge-green { background: var(--green-bg); color: var(--green); }
-    .badge-red { background: var(--red-bg); color: var(--red); }
-    .badge-amber { background: var(--amber-bg); color: var(--amber); }
 
-    .link-satker { color: #1d4ed8; font-weight: 600; cursor: pointer; text-decoration: underline; }
-    .toast {
-      position: fixed; bottom: 20px; right: 20px;
-      background: #111827; color: #fff;
-      padding: 10px 16px; border-radius: 8px;
-      font-size: 13px; display: none; z-index: 99;
+    .badge-pending {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid var(--warning-border);
     }
-    .hidden { display: none; }
-    .subtext { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+
+    .badge-approved {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .badge-rejected {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      border: 1px solid var(--border-color);
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.875rem;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 <body>
+  <div class="container">
+    <!-- Header -->
+    <header class="app-header">
+      <div>
+        <h1 class="app-title">MONITORING &amp; KONFIRMASI PERPANJANGAN PENUGASAN ASN 2027</h1>
+        <p class="app-subtitle">Pengelolaan data monitoring, pemisahan Jabatan Asal &amp; Jabatan Penugasan, serta konfirmasi perpanjangan</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnRefreshMonev" type="button" class="btn btn-header-light" onclick="refreshMonev()">
+          <span id="refreshSpinner" class="spinner" style="display: none;"></span>
+          <span>Refresh Monev</span>
+        </button>
+        <button type="button" class="btn btn-primary" onclick="openModal()">
+          + Tambah / Konfirmasi Data
+        </button>
+      </div>
+    </header>
 
-<header>
-  <div>
-    <h1>DASHBOARD & KONFIRMASI PERPANJANGAN PENUGASAN ASN 2027</h1>
-    <p id="syncInfo">Memuat data dari Google Sheets...</p>
-  </div>
-  <div class="controls">
-    <button class="btn btn-light" id="btnRefresh" onclick="loadData()">🔄 Refresh Data</button>
-  </div>
-</header>
+    <!-- Ringkasan Statistik -->
+    <section class="stats-grid" aria-label="Ringkasan Data">
+      <div class="stat-card">
+        <div class="stat-label">Total Pegawai Penugasan</div>
+        <div id="statTotal" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Menunggu Konfirmasi</div>
+        <div id="statPending" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Disetujui Diperpanjang</div>
+        <div id="statApproved" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tidak Diperpanjang / Ditolak</div>
+        <div id="statRejected" class="stat-value">0</div>
+      </div>
+    </section>
 
-<div class="container">
-  <div class="kpi-grid">
-    <div class="kpi-card">
-      <div class="label">TOTAL DATA ASN</div>
-      <div class="val" id="kpiTotal">-</div>
-    </div>
-    <div class="kpi-card">
-      <div class="label" style="color:var(--green)">🟢 DIPERPANJANG</div>
-      <div class="val" style="color:var(--green)" id="kpiExt">-</div>
-    </div>
-    <div class="kpi-card">
-      <div class="label" style="color:var(--red)">🔴 TIDAK DIPERPANJANG</div>
-      <div class="val" style="color:var(--red)" id="kpiNoExt">-</div>
-    </div>
-    <div class="kpi-card">
-      <div class="label" style="color:var(--amber)">🟡 PENDING / BELUM</div>
-      <div class="val" style="color:var(--amber)" id="kpiPend">-</div>
-    </div>
-    <div class="kpi-card">
-      <div class="label">SATKER SUDAH UPLOAD</div>
-      <div class="val" id="kpiUpload">-</div>
-    </div>
-  </div>
+    <!-- Konten Utama -->
+    <main class="card">
+      <div id="statusAlert" class="alert" role="alert">
+        <span id="statusAlertText"></span>
+      </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" id="tabBtnInput" onclick="switchTab('input')">1. Isi & Konfirmasi per Satker</button>
-    <button class="tab-btn" id="tabBtnMon" onclick="switchTab('mon')">2. Monev 59 Satuan Kerja</button>
-    <button class="tab-btn" id="tabBtnRekap" onclick="switchTab('rekap')">3. Rekapan Detail Seluruh Data</button>
-  </div>
-
-  <!-- TAB 1: ISI & KONFIRMASI PER SATKER -->
-  <div id="viewInput">
-    <div class="card">
-      <div class="card-header">
-        <h2>Satuan Kerja Asal (Eselon II) & Form Konfirmasi ASN</h2>
-        <div class="controls">
-          <select id="selectSatker" class="satker-select" onchange="renderAsnTable()">
-            <option value="">-- Memuat daftar Satuan Kerja Asal... --</option>
+      <div class="toolbar">
+        <div class="filters">
+          <input
+            id="searchInput"
+            type="text"
+            class="input-control"
+            placeholder="Cari nama, NIP, jabatan asal, atau jabatan penugasan..."
+            oninput="renderTable()"
+          />
+          <select id="statusFilter" class="select-control" onchange="renderTable()">
+            <option value="">Semua Status Konfirmasi</option>
+            <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Tidak Diperpanjang">Tidak Diperpanjang</option>
           </select>
-          <input type="text" id="searchAsn" placeholder="Cari nama / NIP / jabatan..." oninput="renderAsnTable()" />
+        </div>
+        <div id="lastSyncInfo" class="sub-text" style="margin-top: 0;">
+          Sinkronisasi: Belum dimuat
         </div>
       </div>
 
-      <!-- Pilihan Cepat Satuan Kerja Asal langsung muncul -->
-      <div class="satker-quick-box">
-        <div style="font-weight:700; color:var(--navy); font-size:12.5px;">
-          Pilih Cepat Satuan Kerja Asal (Eselon II):
-        </div>
-        <div class="satker-chips" id="satkerChips">
-          <span class="subtext">Memuat daftar satuan kerja...</span>
-        </div>
-      </div>
-
-      <div id="satkerActionBar" class="hidden" style="background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:12px; margin-bottom:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-        <div>
-          <strong id="selectedSatkerTitle" style="color:var(--navy); font-size:14px;"></strong>
-          <div class="subtext" id="selectedSatkerStats"></div>
-        </div>
-        <div class="controls">
-          <label style="font-size:12px; font-weight:600;">Status Upload:</label>
-          <select id="selectUploadStatus" style="min-width:145px;" onchange="saveUploadStatus()">
-            <option value="Belum Upload">Belum Upload</option>
-            <option value="Sudah Upload">Sudah Upload</option>
-          </select>
-          <button class="btn btn-success" id="btnSaveAll" onclick="saveDirtyRows()">💾 Simpan (<span id="dirtyCount">0</span>)</button>
-        </div>
-      </div>
-
-      <div class="table-wrap">
+      <div class="table-wrapper">
         <table>
           <thead>
             <tr>
               <th>No</th>
-              <th>Kategori</th>
-              <th>Nama Lengkap & NIP / NI PPPK</th>
-              <th>Pangkat / Golongan</th>
-              <th>Jabatan & Unit Penugasan</th>
-              <th>Nomor SK & TMT</th>
+              <th>Pegawai (Nama / NIP)</th>
+              <th>Jabatan Asal</th>
+              <th>Jabatan Penugasan</th>
+              <th>Masa Penugasan &amp; Usulan 2027</th>
               <th>Status Konfirmasi</th>
-              <th>Catatan Konfirmasi</th>
-              <th>Petugas</th>
+              <th>Catatan</th>
+              <th>Aksi</th>
             </tr>
           </thead>
-          <tbody id="asnTbody">
-            <tr><td colspan="9" style="text-align:center; color:var(--muted); padding:22px;">Memuat data satuan kerja...</td></tr>
+          <tbody id="tableBody">
+            <tr>
+              <td colspan="8" class="empty-state">Memuat data monitoring...</td>
+            </tr>
           </tbody>
         </table>
       </div>
-    </div>
+    </main>
   </div>
 
-  <!-- TAB 2: MONEV SATKER -->
-  <div id="viewMon" class="hidden">
-    <div class="card">
-      <div class="card-header">
-        <h2>Monitoring & Evaluasi (Monev) per Satuan Kerja Asal — Eselon II</h2>
-        <input type="text" id="searchSatkerMon" placeholder="Cari nama satker..." oninput="renderMonitoringTable()" />
+  <!-- Modal Tambah / Edit Konfirmasi -->
+  <div id="formModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Konfirmasi Perpanjangan Penugasan ASN 2027</h2>
+        <button type="button" class="modal-close" aria-label="Tutup" onclick="closeModal()">&times;</button>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Satuan Kerja Asal — Unit Kerja Eselon II</th>
-              <th>Jumlah ASN</th>
-              <th>% Porsi</th>
-              <th>🟢 Diperpanjang</th>
-              <th>🔴 Tidak</th>
-              <th>🟡 Pending</th>
-              <th>Status Upload</th>
-            </tr>
-          </thead>
-          <tbody id="monTbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 3: REKAPAN DETAIL SEMUA DATA -->
-  <div id="viewRekap" class="hidden">
-    <div class="card">
-      <div class="card-header">
-        <h2>Rekapan Detail Seluruh Data Konfirmasi ASN</h2>
-        <div class="controls">
-          <select id="filterRekapSatker" onchange="renderRekapTable()">
-            <option value="">-- Semua Satuan Kerja Asal --</option>
-          </select>
-          <select id="filterRekapStatus" style="min-width:190px;" onchange="renderRekapTable()">
-            <option value="">-- Semua Status --</option>
-            <option value="🟢 Diperpanjang">🟢 Diperpanjang</option>
-            <option value="🔴 Tidak Diperpanjang">🔴 Tidak Diperpanjang</option>
-            <option value="🟡 Pending / Belum Konfirmasi">🟡 Pending / Belum Konfirmasi</option>
-          </select>
-          <input type="text" id="searchRekap" placeholder="Cari nama / NIP / unit..." oninput="renderRekapTable()" />
+      <form id="confirmationForm" onsubmit="handleFormSubmit(event)">
+        <div class="modal-body">
+          <input type="hidden" id="recordId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="nip">NIP *</label>
+              <input id="nip" name="nip" type="text" class="form-control" required placeholder="Contoh: 198501012010011001" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="nama">Nama Lengkap *</label>
+              <input id="nama" name="nama" type="text" class="form-control" required placeholder="Nama lengkap pegawai" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="jabatanAsal">Jabatan Asal *</label>
+              <input id="jabatanAsal" name="jabatanAsal" type="text" class="form-control" required placeholder="Jabatan pada unit instansi asal" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="jabatanPenugasan">Jabatan Penugasan *</label>
+              <input id="jabatanPenugasan" name="jabatanPenugasan" type="text" class="form-control" required placeholder="Jabatan pada tempat penugasan" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="unitPenugasan">Unit / Instansi Penugasan</label>
+              <input id="unitPenugasan" name="unitPenugasan" type="text" class="form-control" placeholder="Nama unit kerja / instansi tujuan" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="akhirPenugasan">Akhir Masa Penugasan Saat Ini</label>
+              <input id="akhirPenugasan" name="akhirPenugasan" type="date" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="usulanPerpanjangan">Usulan Perpanjangan s.d.</label>
+              <input id="usulanPerpanjangan" name="usulanPerpanjangan" type="date" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="statusKonfirmasi">Status Konfirmasi *</label>
+              <select id="statusKonfirmasi" name="statusKonfirmasi" class="form-control" required>
+                <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
+                <option value="Disetujui">Disetujui</option>
+                <option value="Tidak Diperpanjang">Tidak Diperpanjang</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="catatan">Catatan / Pertimbangan</label>
+              <textarea id="catatan" name="catatan" rows="3" class="form-control" placeholder="Tuliskan catatan konfirmasi, dasar pertimbangan, atau keterangan tambahan..."></textarea>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Kategori</th>
-              <th>Nama Lengkap</th>
-              <th>NIP / NI PPPK</th>
-              <th>Pangkat / Golongan</th>
-              <th>Jabatan Penugasan</th>
-              <th>Satuan Kerja Asal (Eselon II)</th>
-              <th>Unit Penugasan</th>
-              <th>Nomor SK</th>
-              <th>TMT Mulai - Akhir</th>
-              <th>Status Konfirmasi</th>
-              <th>Catatan</th>
-              <th>Petugas</th>
-            </tr>
-          </thead>
-          <tbody id="rekapTbody"></tbody>
-        </table>
-      </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+          <button id="btnSaveRecord" type="submit" class="btn btn-primary">Simpan Data</button>
+        </div>
+      </form>
     </div>
   </div>
-</div>
 
-<div class="toast" id="toast"></div>
+  <script>
+    const BACKEND_URL = "https://script.google.com/macros/s/AKfycbyZiq4XbvVMG3TxRf3usFgdsnAZQrNj7E_z5X73ZDO-PDfMJxJ2oQUVfw2G3TDfSDoK/exec";
 
-<script>
-  const API_URL = 'https://script.google.com/macros/s/AKfycbz_r8cwsr1hjm_ZAmnXzg_2ZIKRKrnK9DNGbOrbUnnAHS9oeFTN_df9xMLK78_ndE8O/exec';
+    let records = [];
 
-  let state = {
-    satkerList: [],
-    asnList: [],
-    dirty: {}
-  };
+    function showAlert(message, type = "info") {
+      const alertEl = document.getElementById("statusAlert");
+      const textEl = document.getElementById("statusAlertText");
+      alertEl.className = `alert show alert-${type}`;
+      textEl.textContent = message;
+    }
 
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.style.display = 'block';
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
-  }
+    function hideAlert() {
+      const alertEl = document.getElementById("statusAlert");
+      alertEl.className = "alert";
+    }
 
-  function switchTab(tab) {
-    ['input', 'mon', 'rekap'].forEach(t => {
-      document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
-      document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
-    });
-    if (tab === 'rekap') renderRekapTable();
-  }
+    function normalizeRecord(item, index) {
+      return {
+        id: item.id || item.nip || `row-${index + 1}`,
+        nip: item.nip || item.NIP || "-",
+        nama: item.nama || item.nama_lengkap || item.namaLengkap || "-",
+        jabatanAsal: item.jabatanAsal || item.jabatan_asal || "-",
+        jabatanPenugasan: item.jabatanPenugasan || item.jabatan_penugasan || "-",
+        unitPenugasan: item.unitPenugasan || item.unit_penugasan || "",
+        akhirPenugasan: item.akhirPenugasan || item.akhir_penugasan || "",
+        usulanPerpanjangan: item.usulanPerpanjangan || item.usulan_perpanjangan || "",
+        statusKonfirmasi: item.statusKonfirmasi || item.status_konfirmasi || item.status || "Menunggu Konfirmasi",
+        catatan: item.catatan || item.keterangan || ""
+      };
+    }
 
-  async function loadData() {
-    const btn = document.getElementById('btnRefresh');
-    btn.disabled = true;
-    document.getElementById('syncInfo').textContent = 'Menyegarkan data dari Google Sheets...';
+    async function refreshMonev() {
+      const btn = document.getElementById("btnRefreshMonev");
+      const spinner = document.getElementById("refreshSpinner");
+      btn.disabled = true;
+      spinner.style.display = "inline-block";
+      hideAlert();
 
-    try {
-      const res = await fetch(API_URL);
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'Gagal memuat data');
+      try {
+        const response = await fetch(`${BACKEND_URL}?action=getData&_t=${Date.now()}`, {
+          method: "GET"
+        });
 
-      state.satkerList = data.satkerList || [];
-      state.asnList = data.asnList || [];
-      state.dirty = {};
-      updateDirtyBadge();
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
 
-      populateSatkerControls();
+        const result = await response.json();
+        const rawList = Array.isArray(result)
+          ? result
+          : Array.isArray(result.data)
+          ? result.data
+          : [];
 
-      // Jika belum ada satker yang dipilih, otomatis pilih satker pertama agar langsung tampil isinya
-      const sel = document.getElementById('selectSatker');
-      if (!sel.value && state.satkerList.length > 0) {
-        sel.value = state.satkerList[0].satker;
+        records = rawList.map((item, idx) => normalizeRecord(item, idx));
+        renderStats();
+        renderTable();
+
+        const nowLabel = new Date().toLocaleString("id-ID", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        });
+        document.getElementById("lastSyncInfo").textContent = `Sinkronisasi terakhir: ${nowLabel}`;
+        showAlert("Data monitoring berhasil dimuat dari backend.", "success");
+      } catch (err) {
+        console.error(err);
+        showAlert(
+          `Gagal mengambil data dari backend (${err.message}). Pastikan deployment Google Apps Script mengizinkan akses dan mengembalikan JSON.`,
+          "warning"
+        );
+        renderStats();
+        renderTable();
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = "none";
+      }
+    }
+
+    function renderStats() {
+      const total = records.length;
+      const pending = records.filter((r) => r.statusKonfirmasi === "Menunggu Konfirmasi").length;
+      const approved = records.filter((r) => r.statusKonfirmasi === "Disetujui").length;
+      const rejected = records.filter((r) => r.statusKonfirmasi === "Tidak Diperpanjang").length;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statPending").textContent = pending;
+      document.getElementById("statApproved").textContent = approved;
+      document.getElementById("statRejected").textContent = rejected;
+    }
+
+    function getStatusBadge(status) {
+      if (status === "Disetujui") {
+        return `<span class="badge badge-approved">${escapeHtml(status)}</span>`;
+      }
+      if (status === "Tidak Diperpanjang") {
+        return `<span class="badge badge-rejected">${escapeHtml(status)}</span>`;
+      }
+      return `<span class="badge badge-pending">${escapeHtml(status || "Menunggu Konfirmasi")}</span>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderTable() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("statusFilter").value;
+      const tbody = document.getElementById("tableBody");
+
+      const filtered = records.filter((r) => {
+        const matchStatus = !statusFilter || r.statusKonfirmasi === statusFilter;
+        const haystack = [
+          r.nip,
+          r.nama,
+          r.jabatanAsal,
+          r.jabatanPenugasan,
+          r.unitPenugasan,
+          r.catatan
+        ]
+          .join(" ")
+          .toLowerCase();
+        const matchQuery = !query || haystack.includes(query);
+        return matchStatus && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="empty-state">Tidak ada data penugasan yang sesuai dengan filter saat ini.</td>
+          </tr>
+        `;
+        return;
       }
 
-      updateKpis();
-      renderSatkerChips();
-      renderMonitoringTable();
-      renderAsnTable();
-      renderRekapTable();
-
-      const nowStr = new Date().toLocaleTimeString('id-ID');
-      document.getElementById('syncInfo').textContent = `Terhubung ke Google Sheets • Terakhir refresh: ${nowStr}`;
-      showToast('Data berhasil dimuat.');
-    } catch (err) {
-      document.getElementById('syncInfo').textContent = 'Gagal memuat data. Cek URL Web App (/exec).';
-      alert('Error: ' + err.message);
-    } finally {
-      btn.disabled = false;
+      tbody.innerHTML = filtered
+        .map(
+          (r, index) => `
+          <tr>
+            <td>${index + 1}</td>
+            <td>
+              <strong>${escapeHtml(r.nama)}</strong>
+              <span class="sub-text">NIP: ${escapeHtml(r.nip)}</span>
+            </td>
+            <td>${escapeHtml(r.jabatanAsal)}</td>
+            <td>
+              <strong>${escapeHtml(r.jabatanPenugasan)}</strong>
+              ${r.unitPenugasan ? `<span class="sub-text">${escapeHtml(r.unitPenugasan)}</span>` : ""}
+            </td>
+            <td>
+              <div>Akhir: ${escapeHtml(r.akhirPenugasan || "-")}</div>
+              <span class="sub-text">Usulan: ${escapeHtml(r.usulanPerpanjangan || "-")}</span>
+            </td>
+            <td>${getStatusBadge(r.statusKonfirmasi)}</td>
+            <td>${escapeHtml(r.catatan || "-")}</td>
+            <td>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="editRecord('${escapeHtml(r.id)}')">
+                Konfirmasi / Edit
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
     }
-  }
 
-  function populateSatkerControls() {
-    const sel = document.getElementById('selectSatker');
-    const rekapSel = document.getElementById('filterRekapSatker');
-    const prevSel = sel.value;
-    const prevRekap = rekapSel.value;
+    function openModal(record = null) {
+      const modal = document.getElementById("formModal");
+      document.getElementById("modalTitle").textContent = record
+        ? "Konfirmasi / Ubah Data Penugasan ASN 2027"
+        : "Tambah / Konfirmasi Penugasan ASN 2027";
 
-    sel.innerHTML = '<option value="">-- Pilih Satuan Kerja Asal (Eselon II) --</option>';
-    rekapSel.innerHTML = '<option value="">-- Semua Satuan Kerja Asal --</option>';
+      document.getElementById("recordId").value = record ? record.id : "";
+      document.getElementById("nip").value = record ? record.nip : "";
+      document.getElementById("nama").value = record ? record.nama : "";
+      document.getElementById("jabatanAsal").value = record ? record.jabatanAsal : "";
+      document.getElementById("jabatanPenugasan").value = record ? record.jabatanPenugasan : "";
+      document.getElementById("unitPenugasan").value = record ? record.unitPenugasan : "";
+      document.getElementById("akhirPenugasan").value = record ? record.akhirPenugasan : "";
+      document.getElementById("usulanPerpanjangan").value = record ? record.usulanPerpanjangan : "";
+      document.getElementById("statusKonfirmasi").value = record
+        ? record.statusKonfirmasi
+        : "Menunggu Konfirmasi";
+      document.getElementById("catatan").value = record ? record.catatan : "";
 
-    state.satkerList.forEach(s => {
-      const count = state.asnList.filter(a => a.satker === s.satker).length;
-      const opt1 = document.createElement('option');
-      opt1.value = s.satker;
-      opt1.textContent = `${s.satker} (${count})`;
-      sel.appendChild(opt1);
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
 
-      const opt2 = document.createElement('option');
-      opt2.value = s.satker;
-      opt2.textContent = s.satker;
-      rekapSel.appendChild(opt2);
-    });
+    function closeModal() {
+      const modal = document.getElementById("formModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
 
-    if (prevSel) sel.value = prevSel;
-    if (prevRekap) rekapSel.value = prevRekap;
-  }
+    function editRecord(id) {
+      const found = records.find((r) => String(r.id) === String(id));
+      if (found) {
+        openModal(found);
+      }
+    }
 
-  function renderSatkerChips() {
-    const activeSatker = document.getElementById('selectSatker').value;
-    const box = document.getElementById('satkerChips');
-    box.innerHTML = '';
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      const saveBtn = document.getElementById("btnSaveRecord");
+      saveBtn.disabled = true;
 
-    state.satkerList.forEach(s => {
-      const count = state.asnList.filter(a => a.satker === s.satker).length;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'chip' + (s.satker === activeSatker ? ' active' : '');
-      btn.textContent = `${s.satker} (${count})`;
-      btn.onclick = () => {
-        document.getElementById('selectSatker').value = s.satker;
-        renderAsnTable();
+      const payload = {
+        action: "saveRecord",
+        id: document.getElementById("recordId").value.trim(),
+        nip: document.getElementById("nip").value.trim(),
+        nama: document.getElementById("nama").value.trim(),
+        jabatanAsal: document.getElementById("jabatanAsal").value.trim(),
+        jabatanPenugasan: document.getElementById("jabatanPenugasan").value.trim(),
+        unitPenugasan: document.getElementById("unitPenugasan").value.trim(),
+        akhirPenugasan: document.getElementById("akhirPenugasan").value,
+        usulanPerpanjangan: document.getElementById("usulanPerpanjangan").value,
+        statusKonfirmasi: document.getElementById("statusKonfirmasi").value,
+        catatan: document.getElementById("catatan").value.trim()
       };
-      box.appendChild(btn);
-    });
-  }
 
-  function updateKpis() {
-    const total = state.asnList.length;
-    let ext = 0, noExt = 0, pend = 0;
-    state.asnList.forEach(a => {
-      const st = (a.status || '').toLowerCase();
-      if (st.includes('tidak diperpanjang')) noExt++;
-      else if (st.includes('diperpanjang')) ext++;
-      else pend++;
-    });
-    const uploaded = state.satkerList.filter(s => s.statusUpload === 'Sudah Upload').length;
+      try {
+        await fetch(BACKEND_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
 
-    document.getElementById('kpiTotal').textContent = total;
-    document.getElementById('kpiExt').textContent = ext;
-    document.getElementById('kpiNoExt').textContent = noExt;
-    document.getElementById('kpiPend').textContent = pend;
-    document.getElementById('kpiUpload').textContent = `${uploaded} / ${state.satkerList.length}`;
-  }
-
-  function openSatkerFromMonitoring(satkerName) {
-    switchTab('input');
-    document.getElementById('selectSatker').value = satkerName;
-    renderAsnTable();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function renderMonitoringTable() {
-    const q = (document.getElementById('searchSatkerMon').value || '').toLowerCase();
-    const tbody = document.getElementById('monTbody');
-    tbody.innerHTML = '';
-    const grandTotal = state.asnList.length || 1;
-
-    let idx = 0;
-    state.satkerList.forEach(s => {
-      if (q && !s.satker.toLowerCase().includes(q)) return;
-      idx++;
-      const rows = state.asnList.filter(a => a.satker === s.satker);
-      let ext = 0, noExt = 0, pend = 0;
-      rows.forEach(a => {
-        const st = (a.status || '').toLowerCase();
-        if (st.includes('tidak diperpanjang')) noExt++;
-        else if (st.includes('diperpanjang')) ext++;
-        else pend++;
-      });
-
-      const pct = ((rows.length / grandTotal) * 100).toFixed(1) + '%';
-      const badgeClass = s.statusUpload === 'Sudah Upload' ? 'badge-green' : 'badge-red';
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${idx}</td>
-        <td><span class="link-satker" onclick="openSatkerFromMonitoring('${s.satker.replace(/'/g, "\\'")}')">${s.satker}</span></td>
-        <td><strong>${rows.length}</strong></td>
-        <td>${pct}</td>
-        <td style="color:var(--green); font-weight:600;">${ext}</td>
-        <td style="color:var(--red); font-weight:600;">${noExt}</td>
-        <td style="color:var(--amber); font-weight:600;">${pend}</td>
-        <td><span class="badge ${badgeClass}">${s.statusUpload}</span></td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-
-  function renderAsnTable() {
-    const satker = document.getElementById('selectSatker').value;
-    const q = (document.getElementById('searchAsn').value || '').toLowerCase();
-    const tbody = document.getElementById('asnTbody');
-    const actionBar = document.getElementById('satkerActionBar');
-    renderSatkerChips();
-
-    if (!satker) {
-      actionBar.classList.add('hidden');
-      actionBar.style.display = 'none';
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:22px;">Silakan pilih Satuan Kerja Asal (Eselon II) di atas.</td></tr>';
-      return;
+        closeModal();
+        showAlert("Perintah penyimpanan telah dikirim ke backend. Memperbarui data...", "info");
+        setTimeout(() => {
+          refreshMonev();
+        }, 1000);
+      } catch (err) {
+        console.error(err);
+        showAlert(`Gagal mengirim data ke backend: ${err.message}`, "danger");
+      } finally {
+        saveBtn.disabled = false;
+      }
     }
 
-    const satkerObj = state.satkerList.find(s => s.satker === satker);
-    const filtered = state.asnList.filter(a => {
-      if (a.satker !== satker) return false;
-      if (!q) return true;
-      return (a.nama + ' ' + a.nip + ' ' + a.jabatan + ' ' + a.unitPenugasan).toLowerCase().includes(q);
+    document.addEventListener("DOMContentLoaded", () => {
+      refreshMonev();
     });
-
-    actionBar.classList.remove('hidden');
-    actionBar.style.display = 'flex';
-    document.getElementById('selectedSatkerTitle').textContent = satker;
-    document.getElementById('selectedSatkerStats').textContent = `Menampilkan ${filtered.length} ASN pada Satuan Kerja Asal ini`;
-    document.getElementById('selectUploadStatus').value = satkerObj ? satkerObj.statusUpload : 'Belum Upload';
-
-    if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Tidak ada data ASN yang cocok.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = '';
-    filtered.forEach((a, i) => {
-      const cur = state.dirty[a.rowSheet] || a;
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${i + 1}</td>
-        <td><span class="badge" style="background:#eef2ff; color:#3730a3;">${a.kategori}</span></td>
-        <td><strong>${a.nama}</strong><div class="subtext">NIP: ${a.nip}</div></td>
-        <td>${a.pangkat || '-'}</td>
-        <td><strong>${a.jabatan}</strong><div class="subtext">Unit: ${a.unitPenugasan || '-'}</div></td>
-        <td><div style="white-space:nowrap;">SK: ${a.nomorSk || '-'}</div><div class="subtext">${a.tmtMulai || '-'} s.d. ${a.tmtAkhir || '-'}</div></td>
-        <td>
-          <select style="min-width:195px;" onchange="markDirty(${a.rowSheet}, 'status', this.value)">
-            <option value="🟡 Pending / Belum Konfirmasi" ${cur.status === '🟡 Pending / Belum Konfirmasi' ? 'selected' : ''}>🟡 Pending / Belum Konfirmasi</option>
-            <option value="🟢 Diperpanjang" ${cur.status === '🟢 Diperpanjang' ? 'selected' : ''}>🟢 Diperpanjang</option>
-            <option value="🔴 Tidak Diperpanjang" ${cur.status === '🔴 Tidak Diperpanjang' ? 'selected' : ''}>🔴 Tidak Diperpanjang</option>
-          </select>
-        </td>
-        <td><input type="text" style="width:165px;" value="${(cur.catatan || '').replace(/"/g, '&quot;')}" placeholder="Catatan..." oninput="markDirty(${a.rowSheet}, 'catatan', this.value)" /></td>
-        <td><input type="text" style="width:110px;" value="${(cur.petugas || '').replace(/"/g, '&quot;')}" placeholder="Petugas..." oninput="markDirty(${a.rowSheet}, 'petugas', this.value)" /></td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-
-  function renderRekapTable() {
-    const satkerF = document.getElementById('filterRekapSatker').value;
-    const statusF = document.getElementById('filterRekapStatus').value;
-    const q = (document.getElementById('searchRekap').value || '').toLowerCase();
-    const tbody = document.getElementById('rekapTbody');
-
-    const rows = state.asnList.filter(a => {
-      if (satkerF && a.satker !== satkerF) return false;
-      if (statusF && a.status !== statusF) return false;
-      if (!q) return true;
-      return (a.nama + ' ' + a.nip + ' ' + a.satker + ' ' + a.unitPenugasan + ' ' + a.jabatan).toLowerCase().includes(q);
-    });
-
-    tbody.innerHTML = '';
-    if (rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; color:var(--muted); padding:20px;">Tidak ada data yang sesuai filter.</td></tr>';
-      return;
-    }
-
-    rows.forEach((a, i) => {
-      const stLower = (a.status || '').toLowerCase();
-      const bClass = stLower.includes('tidak diperpanjang') ? 'badge-red' : (stLower.includes('diperpanjang') ? 'badge-green' : 'badge-amber');
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${i + 1}</td>
-        <td>${a.kategori}</td>
-        <td><strong>${a.nama}</strong></td>
-        <td style="white-space:nowrap;">${a.nip}</td>
-        <td>${a.pangkat || '-'}</td>
-        <td>${a.jabatan || '-'}</td>
-        <td>${a.satker || '-'}</td>
-        <td>${a.unitPenugasan || '-'}</td>
-        <td>${a.nomorSk || '-'}</td>
-        <td style="white-space:nowrap;">${a.tmtMulai || '-'} - ${a.tmtAkhir || '-'}</td>
-        <td><span class="badge ${bClass}">${a.status}</span></td>
-        <td>${a.catatan || '-'}</td>
-        <td>${a.petugas || '-'}</td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-
-  function markDirty(rowSheet, field, value) {
-    const orig = state.asnList.find(a => a.rowSheet === rowSheet);
-    if (!orig) return;
-    if (!state.dirty[rowSheet]) {
-      state.dirty[rowSheet] = {
-        rowSheet: rowSheet,
-        status: orig.status,
-        catatan: orig.catatan,
-        petugas: orig.petugas
-      };
-    }
-    state.dirty[rowSheet][field] = value;
-    updateDirtyBadge();
-  }
-
-  function updateDirtyBadge() {
-    const count = Object.keys(state.dirty).length;
-    document.getElementById('dirtyCount').textContent = count;
-    document.getElementById('btnSaveAll').disabled = count === 0;
-  }
-
-  async function saveDirtyRows() {
-    const updates = Object.values(state.dirty);
-    if (updates.length === 0) return;
-
-    const btn = document.getElementById('btnSaveAll');
-    btn.disabled = true;
-    btn.textContent = 'Menyimpan...';
-
-    try {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'update_asn', updates })
-      });
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'Gagal menyimpan');
-
-      updates.forEach(u => {
-        const target = state.asnList.find(a => a.rowSheet === u.rowSheet);
-        if (target) {
-          target.status = u.status;
-          target.catatan = u.catatan;
-          target.petugas = u.petugas;
-        }
-      });
-      state.dirty = {};
-      updateKpis();
-      renderMonitoringTable();
-      renderRekapTable();
-      showToast(data.message || 'Perubahan berhasil disimpan.');
-    } catch (err) {
-      alert('Gagal menyimpan: ' + err.message);
-    } finally {
-      btn.innerHTML = '💾 Simpan (<span id="dirtyCount">0</span>)';
-      updateDirtyBadge();
-    }
-  }
-
-  async function saveUploadStatus() {
-    const satker = document.getElementById('selectSatker').value;
-    const statusUpload = document.getElementById('selectUploadStatus').value;
-    if (!satker) return;
-
-    try {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'update_upload_status', satker, statusUpload })
-      });
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'Gagal memperbarui status upload');
-
-      const satkerObj = state.satkerList.find(s => s.satker === satker);
-      if (satkerObj) satkerObj.statusUpload = statusUpload;
-      updateKpis();
-      renderMonitoringTable();
-      showToast(data.message);
-    } catch (err) {
-      alert('Gagal memperbarui status upload: ' + err.message);
-    }
-  }
-
-  loadData();
-</script>
+  </script>
 </body>
 </html>
