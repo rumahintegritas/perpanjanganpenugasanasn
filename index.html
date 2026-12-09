@@ -26,24 +26,24 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13px;
     }
     header {
       background: var(--navy);
       color: #fff;
-      padding: 16px 24px;
+      padding: 14px 22px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
     }
-    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    header p { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    header p { margin: 3px 0 0; font-size: 12px; color: #cbd5e1; }
     .btn {
       border: 1px solid transparent;
       border-radius: 6px;
-      padding: 8px 14px;
+      padding: 7px 13px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -52,15 +52,13 @@
       gap: 6px;
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--navy-light); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: #1d3f73; }
     .btn-light { background: #fff; color: var(--navy); border-color: #cbd5e1; }
     .btn-light:hover:not(:disabled) { background: #f8fafc; }
     .btn-success { background: var(--green); color: #fff; }
     .btn-success:hover:not(:disabled) { background: #166534; }
 
-    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px 40px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .container { max-width: 1400px; margin: 18px auto; padding: 0 16px 40px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
       background: #fff;
       border: 1px solid var(--border);
@@ -74,18 +72,18 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
     }
     .kpi-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 14px 16px;
+      padding: 12px 14px;
     }
-    .kpi-card .label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .kpi-card .val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .kpi-card .label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .kpi-card .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
 
     .card {
       background: var(--card);
@@ -99,12 +97,12 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 12px;
     }
     .card-header h2 { margin: 0; font-size: 15px; color: var(--navy); }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input[type="text"] {
       padding: 7px 10px;
       border: 1px solid var(--border);
@@ -112,19 +110,47 @@
       font-size: 13px;
       background: #fff;
     }
-    select { min-width: 260px; max-width: 100%; }
+    select.satker-select { min-width: 320px; max-width: 100%; font-weight: 600; }
+
+    /* Daftar cepat Satuan Kerja Asal di Tab 1 */
+    .satker-quick-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .satker-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+    .chip {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .chip:hover { border-color: var(--navy); background: #eff6ff; }
+    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid #e5e7eb; padding: 9px 10px; text-align: left; vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 8px 9px; text-align: left; vertical-align: top; }
     th { background: #f8fafc; color: var(--navy); font-weight: 700; white-space: nowrap; }
     tr:hover td { background: #f9fafb; }
 
     .badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -138,9 +164,9 @@
       background: #111827; color: #fff;
       padding: 10px 16px; border-radius: 8px;
       font-size: 13px; display: none; z-index: 99;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
     }
     .hidden { display: none; }
+    .subtext { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -156,7 +182,6 @@
 </header>
 
 <div class="container">
-  <!-- KPI Ringkasan -->
   <div class="kpi-grid">
     <div class="kpi-card">
       <div class="label">TOTAL DATA ASN</div>
@@ -180,38 +205,47 @@
     </div>
   </div>
 
-  <!-- Navigasi Tab Sederhana -->
   <div class="tabs">
     <button class="tab-btn active" id="tabBtnInput" onclick="switchTab('input')">1. Isi & Konfirmasi per Satker</button>
-    <button class="tab-btn" id="tabBtnMon" onclick="switchTab('mon')">2. Monitoring 59 Satuan Kerja</button>
+    <button class="tab-btn" id="tabBtnMon" onclick="switchTab('mon')">2. Monev 59 Satuan Kerja</button>
+    <button class="tab-btn" id="tabBtnRekap" onclick="switchTab('rekap')">3. Rekapan Detail Seluruh Data</button>
   </div>
 
-  <!-- TAB 1: PENGISIAN PER SATKER -->
+  <!-- TAB 1: ISI & KONFIRMASI PER SATKER -->
   <div id="viewInput">
     <div class="card">
       <div class="card-header">
-        <h2>Pilih Satuan Kerja Asal (Eselon II) untuk Mengisi Konfirmasi</h2>
+        <h2>Satuan Kerja Asal (Eselon II) & Form Konfirmasi ASN</h2>
         <div class="controls">
-          <select id="selectSatker" onchange="renderAsnTable()">
-            <option value="">-- Pilih Satuan Kerja Eselon II --</option>
+          <select id="selectSatker" class="satker-select" onchange="renderAsnTable()">
+            <option value="">-- Memuat daftar Satuan Kerja Asal... --</option>
           </select>
-          <input type="text" id="searchAsn" placeholder="Cari nama / NIP..." oninput="renderAsnTable()" />
+          <input type="text" id="searchAsn" placeholder="Cari nama / NIP / jabatan..." oninput="renderAsnTable()" />
         </div>
       </div>
 
-      <!-- Bar Info Satker Terpilih + Status Upload -->
+      <!-- Pilihan Cepat Satuan Kerja Asal langsung muncul -->
+      <div class="satker-quick-box">
+        <div style="font-weight:700; color:var(--navy); font-size:12.5px;">
+          Pilih Cepat Satuan Kerja Asal (Eselon II):
+        </div>
+        <div class="satker-chips" id="satkerChips">
+          <span class="subtext">Memuat daftar satuan kerja...</span>
+        </div>
+      </div>
+
       <div id="satkerActionBar" class="hidden" style="background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:12px; margin-bottom:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
         <div>
-          <strong id="selectedSatkerTitle" style="color:var(--navy)"></strong>
-          <div style="font-size:12px; color:var(--muted)" id="selectedSatkerStats"></div>
+          <strong id="selectedSatkerTitle" style="color:var(--navy); font-size:14px;"></strong>
+          <div class="subtext" id="selectedSatkerStats"></div>
         </div>
         <div class="controls">
-          <label style="font-size:12px; font-weight:600;">Status Upload Satker:</label>
-          <select id="selectUploadStatus" style="min-width:150px;" onchange="saveUploadStatus()">
+          <label style="font-size:12px; font-weight:600;">Status Upload:</label>
+          <select id="selectUploadStatus" style="min-width:145px;" onchange="saveUploadStatus()">
             <option value="Belum Upload">Belum Upload</option>
             <option value="Sudah Upload">Sudah Upload</option>
           </select>
-          <button class="btn btn-success" id="btnSaveAll" onclick="saveDirtyRows()">💾 Simpan Perubahan (<span id="dirtyCount">0</span>)</button>
+          <button class="btn btn-success" id="btnSaveAll" onclick="saveDirtyRows()">💾 Simpan (<span id="dirtyCount">0</span>)</button>
         </div>
       </div>
 
@@ -221,27 +255,28 @@
             <tr>
               <th>No</th>
               <th>Kategori</th>
-              <th>Nama Lengkap & NIP</th>
+              <th>Nama Lengkap & NIP / NI PPPK</th>
+              <th>Pangkat / Golongan</th>
               <th>Jabatan & Unit Penugasan</th>
-              <th>TMT Akhir</th>
+              <th>Nomor SK & TMT</th>
               <th>Status Konfirmasi</th>
               <th>Catatan Konfirmasi</th>
-              <th>Nama Petugas</th>
+              <th>Petugas</th>
             </tr>
           </thead>
           <tbody id="asnTbody">
-            <tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">Silakan pilih Satuan Kerja Asal (Eselon II) di atas untuk menampilkan dan mengisi data ASN.</td></tr>
+            <tr><td colspan="9" style="text-align:center; color:var(--muted); padding:22px;">Memuat data satuan kerja...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: MONITORING SATKER -->
+  <!-- TAB 2: MONEV SATKER -->
   <div id="viewMon" class="hidden">
     <div class="card">
       <div class="card-header">
-        <h2>Monitoring per Satuan Kerja Asal — Eselon II (Klik Nama Satker untuk Buka Datanya)</h2>
+        <h2>Monitoring & Evaluasi (Monev) per Satuan Kerja Asal — Eselon II</h2>
         <input type="text" id="searchSatkerMon" placeholder="Cari nama satker..." oninput="renderMonitoringTable()" />
       </div>
       <div class="table-wrap">
@@ -251,6 +286,7 @@
               <th>No</th>
               <th>Satuan Kerja Asal — Unit Kerja Eselon II</th>
               <th>Jumlah ASN</th>
+              <th>% Porsi</th>
               <th>🟢 Diperpanjang</th>
               <th>🔴 Tidak</th>
               <th>🟡 Pending</th>
@@ -262,18 +298,60 @@
       </div>
     </div>
   </div>
+
+  <!-- TAB 3: REKAPAN DETAIL SEMUA DATA -->
+  <div id="viewRekap" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>Rekapan Detail Seluruh Data Konfirmasi ASN</h2>
+        <div class="controls">
+          <select id="filterRekapSatker" onchange="renderRekapTable()">
+            <option value="">-- Semua Satuan Kerja Asal --</option>
+          </select>
+          <select id="filterRekapStatus" style="min-width:190px;" onchange="renderRekapTable()">
+            <option value="">-- Semua Status --</option>
+            <option value="🟢 Diperpanjang">🟢 Diperpanjang</option>
+            <option value="🔴 Tidak Diperpanjang">🔴 Tidak Diperpanjang</option>
+            <option value="🟡 Pending / Belum Konfirmasi">🟡 Pending / Belum Konfirmasi</option>
+          </select>
+          <input type="text" id="searchRekap" placeholder="Cari nama / NIP / unit..." oninput="renderRekapTable()" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Kategori</th>
+              <th>Nama Lengkap</th>
+              <th>NIP / NI PPPK</th>
+              <th>Pangkat / Golongan</th>
+              <th>Jabatan Penugasan</th>
+              <th>Satuan Kerja Asal (Eselon II)</th>
+              <th>Unit Penugasan</th>
+              <th>Nomor SK</th>
+              <th>TMT Mulai - Akhir</th>
+              <th>Status Konfirmasi</th>
+              <th>Catatan</th>
+              <th>Petugas</th>
+            </tr>
+          </thead>
+          <tbody id="rekapTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-  // TEMPEL URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT DI BAWAH INI:
   const API_URL = 'https://script.google.com/macros/s/AKfycbz_r8cwsr1hjm_ZAmnXzg_2ZIKRKrnK9DNGbOrbUnnAHS9oeFTN_df9xMLK78_ndE8O/exec';
 
   let state = {
     satkerList: [],
     asnList: [],
-    dirty: {} // rowSheet -> { rowSheet, status, catatan, petugas }
+    dirty: {}
   };
 
   function showToast(msg) {
@@ -285,10 +363,11 @@
   }
 
   function switchTab(tab) {
-    document.getElementById('tabBtnInput').classList.toggle('active', tab === 'input');
-    document.getElementById('tabBtnMon').classList.toggle('active', tab === 'mon');
-    document.getElementById('viewInput').classList.toggle('hidden', tab !== 'input');
-    document.getElementById('viewMon').classList.toggle('hidden', tab !== 'mon');
+    ['input', 'mon', 'rekap'].forEach(t => {
+      document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+    });
+    if (tab === 'rekap') renderRekapTable();
   }
 
   async function loadData() {
@@ -306,33 +385,74 @@
       state.dirty = {};
       updateDirtyBadge();
 
-      populateSatkerDropdown();
+      populateSatkerControls();
+
+      // Jika belum ada satker yang dipilih, otomatis pilih satker pertama agar langsung tampil isinya
+      const sel = document.getElementById('selectSatker');
+      if (!sel.value && state.satkerList.length > 0) {
+        sel.value = state.satkerList[0].satker;
+      }
+
       updateKpis();
+      renderSatkerChips();
       renderMonitoringTable();
       renderAsnTable();
+      renderRekapTable();
 
       const nowStr = new Date().toLocaleTimeString('id-ID');
       document.getElementById('syncInfo').textContent = `Terhubung ke Google Sheets • Terakhir refresh: ${nowStr}`;
       showToast('Data berhasil dimuat.');
     } catch (err) {
-      document.getElementById('syncInfo').textContent = 'Gagal memuat data. Pastikan URL Web App (/exec) sudah benar.';
+      document.getElementById('syncInfo').textContent = 'Gagal memuat data. Cek URL Web App (/exec).';
       alert('Error: ' + err.message);
     } finally {
       btn.disabled = false;
     }
   }
 
-  function populateSatkerDropdown() {
+  function populateSatkerControls() {
     const sel = document.getElementById('selectSatker');
-    const prev = sel.value;
-    sel.innerHTML = '<option value="">-- Pilih Satuan Kerja Eselon II --</option>';
+    const rekapSel = document.getElementById('filterRekapSatker');
+    const prevSel = sel.value;
+    const prevRekap = rekapSel.value;
+
+    sel.innerHTML = '<option value="">-- Pilih Satuan Kerja Asal (Eselon II) --</option>';
+    rekapSel.innerHTML = '<option value="">-- Semua Satuan Kerja Asal --</option>';
+
     state.satkerList.forEach(s => {
-      const opt = document.createElement('option');
-      opt.value = s.satker;
-      opt.textContent = s.satker;
-      sel.appendChild(opt);
+      const count = state.asnList.filter(a => a.satker === s.satker).length;
+      const opt1 = document.createElement('option');
+      opt1.value = s.satker;
+      opt1.textContent = `${s.satker} (${count})`;
+      sel.appendChild(opt1);
+
+      const opt2 = document.createElement('option');
+      opt2.value = s.satker;
+      opt2.textContent = s.satker;
+      rekapSel.appendChild(opt2);
     });
-    if (prev) sel.value = prev;
+
+    if (prevSel) sel.value = prevSel;
+    if (prevRekap) rekapSel.value = prevRekap;
+  }
+
+  function renderSatkerChips() {
+    const activeSatker = document.getElementById('selectSatker').value;
+    const box = document.getElementById('satkerChips');
+    box.innerHTML = '';
+
+    state.satkerList.forEach(s => {
+      const count = state.asnList.filter(a => a.satker === s.satker).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (s.satker === activeSatker ? ' active' : '');
+      btn.textContent = `${s.satker} (${count})`;
+      btn.onclick = () => {
+        document.getElementById('selectSatker').value = s.satker;
+        renderAsnTable();
+      };
+      box.appendChild(btn);
+    });
   }
 
   function updateKpis() {
@@ -364,6 +484,7 @@
     const q = (document.getElementById('searchSatkerMon').value || '').toLowerCase();
     const tbody = document.getElementById('monTbody');
     tbody.innerHTML = '';
+    const grandTotal = state.asnList.length || 1;
 
     let idx = 0;
     state.satkerList.forEach(s => {
@@ -378,12 +499,14 @@
         else pend++;
       });
 
+      const pct = ((rows.length / grandTotal) * 100).toFixed(1) + '%';
       const badgeClass = s.statusUpload === 'Sudah Upload' ? 'badge-green' : 'badge-red';
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>${idx}</td>
         <td><span class="link-satker" onclick="openSatkerFromMonitoring('${s.satker.replace(/'/g, "\\'")}')">${s.satker}</span></td>
         <td><strong>${rows.length}</strong></td>
+        <td>${pct}</td>
         <td style="color:var(--green); font-weight:600;">${ext}</td>
         <td style="color:var(--red); font-weight:600;">${noExt}</td>
         <td style="color:var(--amber); font-weight:600;">${pend}</td>
@@ -398,11 +521,12 @@
     const q = (document.getElementById('searchAsn').value || '').toLowerCase();
     const tbody = document.getElementById('asnTbody');
     const actionBar = document.getElementById('satkerActionBar');
+    renderSatkerChips();
 
     if (!satker) {
       actionBar.classList.add('hidden');
       actionBar.style.display = 'none';
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">Silakan pilih Satuan Kerja Asal (Eselon II) di atas untuk menampilkan dan mengisi data ASN.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:22px;">Silakan pilih Satuan Kerja Asal (Eselon II) di atas.</td></tr>';
       return;
     }
 
@@ -410,17 +534,17 @@
     const filtered = state.asnList.filter(a => {
       if (a.satker !== satker) return false;
       if (!q) return true;
-      return (a.nama + ' ' + a.nip + ' ' + a.unitPenugasan).toLowerCase().includes(q);
+      return (a.nama + ' ' + a.nip + ' ' + a.jabatan + ' ' + a.unitPenugasan).toLowerCase().includes(q);
     });
 
     actionBar.classList.remove('hidden');
     actionBar.style.display = 'flex';
     document.getElementById('selectedSatkerTitle').textContent = satker;
-    document.getElementById('selectedSatkerStats').textContent = `Menampilkan ${filtered.length} ASN pada unit ini`;
+    document.getElementById('selectedSatkerStats').textContent = `Menampilkan ${filtered.length} ASN pada Satuan Kerja Asal ini`;
     document.getElementById('selectUploadStatus').value = satkerObj ? satkerObj.statusUpload : 'Belum Upload';
 
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:20px;">Tidak ada data ASN yang cocok dengan pencarian.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Tidak ada data ASN yang cocok.</td></tr>';
       return;
     }
 
@@ -431,18 +555,61 @@
       tr.innerHTML = `
         <td>${i + 1}</td>
         <td><span class="badge" style="background:#eef2ff; color:#3730a3;">${a.kategori}</span></td>
-        <td><strong>${a.nama}</strong><br><span style="color:var(--muted); font-size:12px;">${a.nip} • ${a.pangkat}</span></td>
-        <td>${a.jabatan}<br><span style="color:var(--muted); font-size:12px;">${a.unitPenugasan}</span></td>
-        <td style="white-space:nowrap;">${a.tmtAkhir}</td>
+        <td><strong>${a.nama}</strong><div class="subtext">NIP: ${a.nip}</div></td>
+        <td>${a.pangkat || '-'}</td>
+        <td><strong>${a.jabatan}</strong><div class="subtext">Unit: ${a.unitPenugasan || '-'}</div></td>
+        <td><div style="white-space:nowrap;">SK: ${a.nomorSk || '-'}</div><div class="subtext">${a.tmtMulai || '-'} s.d. ${a.tmtAkhir || '-'}</div></td>
         <td>
-          <select style="min-width:210px;" onchange="markDirty(${a.rowSheet}, 'status', this.value)">
+          <select style="min-width:195px;" onchange="markDirty(${a.rowSheet}, 'status', this.value)">
             <option value="🟡 Pending / Belum Konfirmasi" ${cur.status === '🟡 Pending / Belum Konfirmasi' ? 'selected' : ''}>🟡 Pending / Belum Konfirmasi</option>
             <option value="🟢 Diperpanjang" ${cur.status === '🟢 Diperpanjang' ? 'selected' : ''}>🟢 Diperpanjang</option>
             <option value="🔴 Tidak Diperpanjang" ${cur.status === '🔴 Tidak Diperpanjang' ? 'selected' : ''}>🔴 Tidak Diperpanjang</option>
           </select>
         </td>
-        <td><input type="text" style="width:180px;" value="${(cur.catatan || '').replace(/"/g, '&quot;')}" placeholder="Catatan..." oninput="markDirty(${a.rowSheet}, 'catatan', this.value)" /></td>
-        <td><input type="text" style="width:120px;" value="${(cur.petugas || '').replace(/"/g, '&quot;')}" placeholder="Petugas..." oninput="markDirty(${a.rowSheet}, 'petugas', this.value)" /></td>
+        <td><input type="text" style="width:165px;" value="${(cur.catatan || '').replace(/"/g, '&quot;')}" placeholder="Catatan..." oninput="markDirty(${a.rowSheet}, 'catatan', this.value)" /></td>
+        <td><input type="text" style="width:110px;" value="${(cur.petugas || '').replace(/"/g, '&quot;')}" placeholder="Petugas..." oninput="markDirty(${a.rowSheet}, 'petugas', this.value)" /></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderRekapTable() {
+    const satkerF = document.getElementById('filterRekapSatker').value;
+    const statusF = document.getElementById('filterRekapStatus').value;
+    const q = (document.getElementById('searchRekap').value || '').toLowerCase();
+    const tbody = document.getElementById('rekapTbody');
+
+    const rows = state.asnList.filter(a => {
+      if (satkerF && a.satker !== satkerF) return false;
+      if (statusF && a.status !== statusF) return false;
+      if (!q) return true;
+      return (a.nama + ' ' + a.nip + ' ' + a.satker + ' ' + a.unitPenugasan + ' ' + a.jabatan).toLowerCase().includes(q);
+    });
+
+    tbody.innerHTML = '';
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; color:var(--muted); padding:20px;">Tidak ada data yang sesuai filter.</td></tr>';
+      return;
+    }
+
+    rows.forEach((a, i) => {
+      const stLower = (a.status || '').toLowerCase();
+      const bClass = stLower.includes('tidak diperpanjang') ? 'badge-red' : (stLower.includes('diperpanjang') ? 'badge-green' : 'badge-amber');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td>${a.kategori}</td>
+        <td><strong>${a.nama}</strong></td>
+        <td style="white-space:nowrap;">${a.nip}</td>
+        <td>${a.pangkat || '-'}</td>
+        <td>${a.jabatan || '-'}</td>
+        <td>${a.satker || '-'}</td>
+        <td>${a.unitPenugasan || '-'}</td>
+        <td>${a.nomorSk || '-'}</td>
+        <td style="white-space:nowrap;">${a.tmtMulai || '-'} - ${a.tmtAkhir || '-'}</td>
+        <td><span class="badge ${bClass}">${a.status}</span></td>
+        <td>${a.catatan || '-'}</td>
+        <td>${a.petugas || '-'}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -485,7 +652,6 @@
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'Gagal menyimpan');
 
-      // Perbarui state lokal
       updates.forEach(u => {
         const target = state.asnList.find(a => a.rowSheet === u.rowSheet);
         if (target) {
@@ -497,11 +663,12 @@
       state.dirty = {};
       updateKpis();
       renderMonitoringTable();
-      showToast(data.message || 'Perubahan berhasil disimpan ke Google Sheet.');
+      renderRekapTable();
+      showToast(data.message || 'Perubahan berhasil disimpan.');
     } catch (err) {
       alert('Gagal menyimpan: ' + err.message);
     } finally {
-      btn.innerHTML = '💾 Simpan Perubahan (<span id="dirtyCount">0</span>)';
+      btn.innerHTML = '💾 Simpan (<span id="dirtyCount">0</span>)';
       updateDirtyBadge();
     }
   }
@@ -529,7 +696,6 @@
     }
   }
 
-  // Muat otomatis saat halaman dibuka
   loadData();
 </script>
 </body>
