@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoring & Konfirmasi Perpanjangan ASN 2027</title>
+  <style>
+    :root {
+      --navy: #16325c;
+      --navy-light: #244b85;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #d8dde6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header p { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--navy-light); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1d3f73; }
+    .btn-light { background: #fff; color: var(--navy); border-color: #cbd5e1; }
+    .btn-light:hover:not(:disabled) { background: #f8fafc; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #166534; }
+
+    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px 40px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .tab-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .kpi-card .label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-card .val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .card-header h2 { margin: 0; font-size: 15px; color: var(--navy); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, input[type="text"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+    select { min-width: 260px; max-width: 100%; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 9px 10px; text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; color: var(--navy); font-weight: 700; white-space: nowrap; }
+    tr:hover td { background: #f9fafb; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+
+    .link-satker { color: #1d4ed8; font-weight: 600; cursor: pointer; text-decoration: underline; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #111827; color: #fff;
+      padding: 10px 16px; border-radius: 8px;
+      font-size: 13px; display: none; z-index: 99;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>DASHBOARD & KONFIRMASI PERPANJANGAN PENUGASAN ASN 2027</h1>
+    <p id="syncInfo">Memuat data dari Google Sheets...</p>
+  </div>
+  <div class="controls">
+    <button class="btn btn-light" id="btnRefresh" onclick="loadData()">🔄 Refresh Data</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- KPI Ringkasan -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="label">TOTAL DATA ASN</div>
+      <div class="val" id="kpiTotal">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label" style="color:var(--green)">🟢 DIPERPANJANG</div>
+      <div class="val" style="color:var(--green)" id="kpiExt">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label" style="color:var(--red)">🔴 TIDAK DIPERPANJANG</div>
+      <div class="val" style="color:var(--red)" id="kpiNoExt">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label" style="color:var(--amber)">🟡 PENDING / BELUM</div>
+      <div class="val" style="color:var(--amber)" id="kpiPend">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">SATKER SUDAH UPLOAD</div>
+      <div class="val" id="kpiUpload">-</div>
+    </div>
+  </div>
+
+  <!-- Navigasi Tab Sederhana -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtnInput" onclick="switchTab('input')">1. Isi & Konfirmasi per Satker</button>
+    <button class="tab-btn" id="tabBtnMon" onclick="switchTab('mon')">2. Monitoring 59 Satuan Kerja</button>
+  </div>
+
+  <!-- TAB 1: PENGISIAN PER SATKER -->
+  <div id="viewInput">
+    <div class="card">
+      <div class="card-header">
+        <h2>Pilih Satuan Kerja Asal (Eselon II) untuk Mengisi Konfirmasi</h2>
+        <div class="controls">
+          <select id="selectSatker" onchange="renderAsnTable()">
+            <option value="">-- Pilih Satuan Kerja Eselon II --</option>
+          </select>
+          <input type="text" id="searchAsn" placeholder="Cari nama / NIP..." oninput="renderAsnTable()" />
+        </div>
+      </div>
+
+      <!-- Bar Info Satker Terpilih + Status Upload -->
+      <div id="satkerActionBar" class="hidden" style="background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:12px; margin-bottom:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <strong id="selectedSatkerTitle" style="color:var(--navy)"></strong>
+          <div style="font-size:12px; color:var(--muted)" id="selectedSatkerStats"></div>
+        </div>
+        <div class="controls">
+          <label style="font-size:12px; font-weight:600;">Status Upload Satker:</label>
+          <select id="selectUploadStatus" style="min-width:150px;" onchange="saveUploadStatus()">
+            <option value="Belum Upload">Belum Upload</option>
+            <option value="Sudah Upload">Sudah Upload</option>
+          </select>
+          <button class="btn btn-success" id="btnSaveAll" onclick="saveDirtyRows()">💾 Simpan Perubahan (<span id="dirtyCount">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Kategori</th>
+              <th>Nama Lengkap & NIP</th>
+              <th>Jabatan & Unit Penugasan</th>
+              <th>TMT Akhir</th>
+              <th>Status Konfirmasi</th>
+              <th>Catatan Konfirmasi</th>
+              <th>Nama Petugas</th>
+            </tr>
+          </thead>
+          <tbody id="asnTbody">
+            <tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">Silakan pilih Satuan Kerja Asal (Eselon II) di atas untuk menampilkan dan mengisi data ASN.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: MONITORING SATKER -->
+  <div id="viewMon" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>Monitoring per Satuan Kerja Asal — Eselon II (Klik Nama Satker untuk Buka Datanya)</h2>
+        <input type="text" id="searchSatkerMon" placeholder="Cari nama satker..." oninput="renderMonitoringTable()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Satuan Kerja Asal — Unit Kerja Eselon II</th>
+              <th>Jumlah ASN</th>
+              <th>🟢 Diperpanjang</th>
+              <th>🔴 Tidak</th>
+              <th>🟡 Pending</th>
+              <th>Status Upload</th>
+            </tr>
+          </thead>
+          <tbody id="monTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // TEMPEL URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT DI BAWAH INI:
+  const API_URL = 'https://script.google.com/macros/s/AKfycbz_r8cwsr1hjm_ZAmnXzg_2ZIKRKrnK9DNGbOrbUnnAHS9oeFTN_df9xMLK78_ndE8O/exec';
+
+  let state = {
+    satkerList: [],
+    asnList: [],
+    dirty: {} // rowSheet -> { rowSheet, status, catatan, petugas }
+  };
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tabBtnInput').classList.toggle('active', tab === 'input');
+    document.getElementById('tabBtnMon').classList.toggle('active', tab === 'mon');
+    document.getElementById('viewInput').classList.toggle('hidden', tab !== 'input');
+    document.getElementById('viewMon').classList.toggle('hidden', tab !== 'mon');
+  }
+
+  async function loadData() {
+    const btn = document.getElementById('btnRefresh');
+    btn.disabled = true;
+    document.getElementById('syncInfo').textContent = 'Menyegarkan data dari Google Sheets...';
+
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Gagal memuat data');
+
+      state.satkerList = data.satkerList || [];
+      state.asnList = data.asnList || [];
+      state.dirty = {};
+      updateDirtyBadge();
+
+      populateSatkerDropdown();
+      updateKpis();
+      renderMonitoringTable();
+      renderAsnTable();
+
+      const nowStr = new Date().toLocaleTimeString('id-ID');
+      document.getElementById('syncInfo').textContent = `Terhubung ke Google Sheets • Terakhir refresh: ${nowStr}`;
+      showToast('Data berhasil dimuat.');
+    } catch (err) {
+      document.getElementById('syncInfo').textContent = 'Gagal memuat data. Pastikan URL Web App (/exec) sudah benar.';
+      alert('Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function populateSatkerDropdown() {
+    const sel = document.getElementById('selectSatker');
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">-- Pilih Satuan Kerja Eselon II --</option>';
+    state.satkerList.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.satker;
+      opt.textContent = s.satker;
+      sel.appendChild(opt);
+    });
+    if (prev) sel.value = prev;
+  }
+
+  function updateKpis() {
+    const total = state.asnList.length;
+    let ext = 0, noExt = 0, pend = 0;
+    state.asnList.forEach(a => {
+      const st = (a.status || '').toLowerCase();
+      if (st.includes('tidak diperpanjang')) noExt++;
+      else if (st.includes('diperpanjang')) ext++;
+      else pend++;
+    });
+    const uploaded = state.satkerList.filter(s => s.statusUpload === 'Sudah Upload').length;
+
+    document.getElementById('kpiTotal').textContent = total;
+    document.getElementById('kpiExt').textContent = ext;
+    document.getElementById('kpiNoExt').textContent = noExt;
+    document.getElementById('kpiPend').textContent = pend;
+    document.getElementById('kpiUpload').textContent = `${uploaded} / ${state.satkerList.length}`;
+  }
+
+  function openSatkerFromMonitoring(satkerName) {
+    switchTab('input');
+    document.getElementById('selectSatker').value = satkerName;
+    renderAsnTable();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderMonitoringTable() {
+    const q = (document.getElementById('searchSatkerMon').value || '').toLowerCase();
+    const tbody = document.getElementById('monTbody');
+    tbody.innerHTML = '';
+
+    let idx = 0;
+    state.satkerList.forEach(s => {
+      if (q && !s.satker.toLowerCase().includes(q)) return;
+      idx++;
+      const rows = state.asnList.filter(a => a.satker === s.satker);
+      let ext = 0, noExt = 0, pend = 0;
+      rows.forEach(a => {
+        const st = (a.status || '').toLowerCase();
+        if (st.includes('tidak diperpanjang')) noExt++;
+        else if (st.includes('diperpanjang')) ext++;
+        else pend++;
+      });
+
+      const badgeClass = s.statusUpload === 'Sudah Upload' ? 'badge-green' : 'badge-red';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${idx}</td>
+        <td><span class="link-satker" onclick="openSatkerFromMonitoring('${s.satker.replace(/'/g, "\\'")}')">${s.satker}</span></td>
+        <td><strong>${rows.length}</strong></td>
+        <td style="color:var(--green); font-weight:600;">${ext}</td>
+        <td style="color:var(--red); font-weight:600;">${noExt}</td>
+        <td style="color:var(--amber); font-weight:600;">${pend}</td>
+        <td><span class="badge ${badgeClass}">${s.statusUpload}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderAsnTable() {
+    const satker = document.getElementById('selectSatker').value;
+    const q = (document.getElementById('searchAsn').value || '').toLowerCase();
+    const tbody = document.getElementById('asnTbody');
+    const actionBar = document.getElementById('satkerActionBar');
+
+    if (!satker) {
+      actionBar.classList.add('hidden');
+      actionBar.style.display = 'none';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">Silakan pilih Satuan Kerja Asal (Eselon II) di atas untuk menampilkan dan mengisi data ASN.</td></tr>';
+      return;
+    }
+
+    const satkerObj = state.satkerList.find(s => s.satker === satker);
+    const filtered = state.asnList.filter(a => {
+      if (a.satker !== satker) return false;
+      if (!q) return true;
+      return (a.nama + ' ' + a.nip + ' ' + a.unitPenugasan).toLowerCase().includes(q);
+    });
+
+    actionBar.classList.remove('hidden');
+    actionBar.style.display = 'flex';
+    document.getElementById('selectedSatkerTitle').textContent = satker;
+    document.getElementById('selectedSatkerStats').textContent = `Menampilkan ${filtered.length} ASN pada unit ini`;
+    document.getElementById('selectUploadStatus').value = satkerObj ? satkerObj.statusUpload : 'Belum Upload';
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:20px;">Tidak ada data ASN yang cocok dengan pencarian.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = '';
+    filtered.forEach((a, i) => {
+      const cur = state.dirty[a.rowSheet] || a;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td><span class="badge" style="background:#eef2ff; color:#3730a3;">${a.kategori}</span></td>
+        <td><strong>${a.nama}</strong><br><span style="color:var(--muted); font-size:12px;">${a.nip} • ${a.pangkat}</span></td>
+        <td>${a.jabatan}<br><span style="color:var(--muted); font-size:12px;">${a.unitPenugasan}</span></td>
+        <td style="white-space:nowrap;">${a.tmtAkhir}</td>
+        <td>
+          <select style="min-width:210px;" onchange="markDirty(${a.rowSheet}, 'status', this.value)">
+            <option value="🟡 Pending / Belum Konfirmasi" ${cur.status === '🟡 Pending / Belum Konfirmasi' ? 'selected' : ''}>🟡 Pending / Belum Konfirmasi</option>
+            <option value="🟢 Diperpanjang" ${cur.status === '🟢 Diperpanjang' ? 'selected' : ''}>🟢 Diperpanjang</option>
+            <option value="🔴 Tidak Diperpanjang" ${cur.status === '🔴 Tidak Diperpanjang' ? 'selected' : ''}>🔴 Tidak Diperpanjang</option>
+          </select>
+        </td>
+        <td><input type="text" style="width:180px;" value="${(cur.catatan || '').replace(/"/g, '&quot;')}" placeholder="Catatan..." oninput="markDirty(${a.rowSheet}, 'catatan', this.value)" /></td>
+        <td><input type="text" style="width:120px;" value="${(cur.petugas || '').replace(/"/g, '&quot;')}" placeholder="Petugas..." oninput="markDirty(${a.rowSheet}, 'petugas', this.value)" /></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function markDirty(rowSheet, field, value) {
+    const orig = state.asnList.find(a => a.rowSheet === rowSheet);
+    if (!orig) return;
+    if (!state.dirty[rowSheet]) {
+      state.dirty[rowSheet] = {
+        rowSheet: rowSheet,
+        status: orig.status,
+        catatan: orig.catatan,
+        petugas: orig.petugas
+      };
+    }
+    state.dirty[rowSheet][field] = value;
+    updateDirtyBadge();
+  }
+
+  function updateDirtyBadge() {
+    const count = Object.keys(state.dirty).length;
+    document.getElementById('dirtyCount').textContent = count;
+    document.getElementById('btnSaveAll').disabled = count === 0;
+  }
+
+  async function saveDirtyRows() {
+    const updates = Object.values(state.dirty);
+    if (updates.length === 0) return;
+
+    const btn = document.getElementById('btnSaveAll');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'update_asn', updates })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Gagal menyimpan');
+
+      // Perbarui state lokal
+      updates.forEach(u => {
+        const target = state.asnList.find(a => a.rowSheet === u.rowSheet);
+        if (target) {
+          target.status = u.status;
+          target.catatan = u.catatan;
+          target.petugas = u.petugas;
+        }
+      });
+      state.dirty = {};
+      updateKpis();
+      renderMonitoringTable();
+      showToast(data.message || 'Perubahan berhasil disimpan ke Google Sheet.');
+    } catch (err) {
+      alert('Gagal menyimpan: ' + err.message);
+    } finally {
+      btn.innerHTML = '💾 Simpan Perubahan (<span id="dirtyCount">0</span>)';
+      updateDirtyBadge();
+    }
+  }
+
+  async function saveUploadStatus() {
+    const satker = document.getElementById('selectSatker').value;
+    const statusUpload = document.getElementById('selectUploadStatus').value;
+    if (!satker) return;
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'update_upload_status', satker, statusUpload })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Gagal memperbarui status upload');
+
+      const satkerObj = state.satkerList.find(s => s.satker === satker);
+      if (satkerObj) satkerObj.statusUpload = statusUpload;
+      updateKpis();
+      renderMonitoringTable();
+      showToast(data.message);
+    } catch (err) {
+      alert('Gagal memperbarui status upload: ' + err.message);
+    }
+  }
+
+  // Muat otomatis saat halaman dibuka
+  loadData();
+</script>
+</body>
+</html>
