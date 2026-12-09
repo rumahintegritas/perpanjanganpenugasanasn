@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitoring & Konfirmasi Perpanjangan Penugasan ASN 2027</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --navy: #0f172a;
@@ -136,20 +137,36 @@
 
     .summary-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
 
     .summary-box {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 6px;
       padding: 10px 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .summary-box:hover {
+      border-color: var(--accent);
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .summary-box.box-active {
+      border-color: var(--accent);
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
     }
 
     .summary-box .k { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
     .summary-box .v { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .summary-box .hint { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 
     .card {
       background: var(--card);
@@ -194,6 +211,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      text-decoration: none;
     }
 
     .btn:hover:not(:disabled) { background: #f1f5f9; }
@@ -323,7 +341,7 @@
     <p id="headerSubtitle">Dashboard Penugasan ASN Reguler &amp; Optimalisasi Terintegrasi Google Spreadsheet</p>
   </div>
   <div class="controls">
-    <button class="btn" onclick="loadAllData()">↻ Muat Ulang Server</button>
+    <button class="btn" onclick="loadAllData()">↻ Refresh Data Dashboard</button>
   </div>
 </header>
 
@@ -340,38 +358,43 @@
     </button>
   </div>
   <div class="active-penugasan-banner" id="activePenugasanInfo">
-    Mode Aktif: <strong>Penugasan ASN Reguler</strong> • Tersinkronisasi dengan Spreadsheet &amp; Drive
+    Mode Aktif: <strong>Penugasan ASN Reguler</strong> • Sheet &amp; Folder Reguler
   </div>
 </div>
 
 <div class="container">
   <div class="summary-strip">
-    <div class="summary-box">
+    <div class="summary-box" id="boxAll" onclick="onDashboardBoxClick('all')">
       <div class="k">Total ASN (Aktif)</div>
       <div class="v" id="sumTotal">0</div>
+      <div class="hint">Klik untuk lihat semua</div>
     </div>
-    <div class="summary-box">
+    <div class="summary-box" id="boxExt" onclick="onDashboardBoxClick('ext')">
       <div class="k" style="color:var(--green)">Diperpanjang</div>
       <div class="v" style="color:var(--green)" id="sumExt">0</div>
+      <div class="hint">Klik untuk filter</div>
     </div>
-    <div class="summary-box">
+    <div class="summary-box" id="boxNoExt" onclick="onDashboardBoxClick('noExt')">
       <div class="k" style="color:var(--red)">Tidak Diperpanjang</div>
       <div class="v" style="color:var(--red)" id="sumNoExt">0</div>
+      <div class="hint">Klik untuk filter</div>
     </div>
-    <div class="summary-box">
+    <div class="summary-box" id="boxPend" onclick="onDashboardBoxClick('pend')">
       <div class="k" style="color:var(--amber)">Pending</div>
       <div class="v" style="color:var(--amber)" id="sumPend">0</div>
+      <div class="hint">Klik untuk filter</div>
     </div>
-    <div class="summary-box">
+    <div class="summary-box" id="boxUpload" onclick="onDashboardBoxClick('upload')">
       <div class="k">Satker Sudah Upload</div>
       <div class="v" id="sumUpload">0 / 0</div>
+      <div class="hint">Klik untuk lihat satker</div>
     </div>
   </div>
 
   <div class="nav-tabs">
     <button class="tab-btn active" id="btnTab1" onclick="showTab('tab1')">1. Isi &amp; Konfirmasi per Satker</button>
     <button class="tab-btn" id="btnTab2" onclick="showTab('tab2')">2. Monev Satuan Kerja</button>
-    <button class="tab-btn" id="btnTab3" onclick="showTab('tab3')">3. Rekapan &amp; Cetak PDF</button>
+    <button class="tab-btn" id="btnTab3" onclick="showTab('tab3')">3. Rekapan &amp; Cetak PDF / Excel</button>
   </div>
 
   <!-- TAB 1 -->
@@ -380,7 +403,7 @@
       <div class="card-top">
         <div>
           <h2>Daftar Satuan Kerja Asal (Eselon II)</h2>
-          <p>Klik nama Satuan Kerja Asal untuk membuka daftar pegawai penugasannya dan mengunggah berkas perpanjangan.</p>
+          <p>Klik nama Satuan Kerja Asal untuk membuka daftar pegawai penugasannya dan mengunggah/menghapus berkas perpanjangan.</p>
         </div>
         <input type="text" id="searchSatkerTab1" placeholder="Cari Satuan Kerja Asal..." oninput="renderSatkerListTab1()" />
       </div>
@@ -455,16 +478,22 @@
     <div class="card-top">
       <div>
         <h2>Monitoring &amp; Evaluasi (Monev) Satuan Kerja Asal</h2>
-        <p>Tampilan pemantauan saja (read-only). Klik <strong>Satuan Kerja Asal</strong> untuk menampilkan baris satker terpilih saja beserta rincian pegawainya di bawah tanpa berpindah menu.</p>
+        <p>Tampilan pemantauan saja (read-only). Klik <strong>Satuan Kerja Asal</strong> untuk menampilkan baris satker terpilih saja beserta rincian pegawainya di bawah.</p>
       </div>
       <div class="controls">
-        <select id="filterUploadMonev" onchange="renderMonevTable()">
+        <select id="filterStatusMonev" onchange="onMonevFilterChange()">
+          <option value="">Semua Status Konfirmasi</option>
+          <option value="🟢 Diperpanjang">🟢 Diperpanjang</option>
+          <option value="🔴 Tidak Diperpanjang">🔴 Tidak Diperpanjang</option>
+          <option value="🟡 Pending / Belum Konfirmasi">🟡 Pending / Belum Konfirmasi</option>
+        </select>
+        <select id="filterUploadMonev" onchange="onMonevFilterChange()">
           <option value="">Semua Status Upload</option>
           <option value="Sudah Upload">Sudah Upload</option>
           <option value="Belum Upload">Belum Upload</option>
         </select>
-        <input type="text" id="searchMonev" placeholder="Cari nama pegawai, NIP, satker asal, jabatan, atau unit..." oninput="onMonevSearchInput()" style="min-width:270px;" />
-        <button class="btn" id="btnRefreshMonev" onclick="refreshMonev()" title="Segarkan / tampilkan semua satker">↻ Refresh / Semua Satker</button>
+        <input type="text" id="searchMonev" placeholder="Cari nama pegawai, NIP, satker asal, jabatan, atau unit..." oninput="onMonevFilterChange()" style="min-width:260px;" />
+        <button class="btn" id="btnRefreshMonev" onclick="refreshMonev()" title="Segarkan / tampilkan semua satker">↻ Reset Filter</button>
       </div>
     </div>
 
@@ -491,7 +520,7 @@
       <div class="card-top">
         <div>
           <h2 id="monevDetailTitle">Rincian Data Pegawai (Baca-Saja)</h2>
-          <p id="monevDetailSubtitle">Menampilkan seluruh data pegawai atau sesuai Satuan Kerja Asal / pencarian yang dipilih.</p>
+          <p id="monevDetailSubtitle">Menampilkan seluruh data pegawai atau sesuai Satuan Kerja Asal / filter dashboard yang dipilih.</p>
         </div>
       </div>
       <div class="table-wrap">
@@ -519,7 +548,7 @@
     </div>
   </section>
 
-  <!-- TAB 3: REKAPAN & CETAK PDF -->
+  <!-- TAB 3: REKAPAN & CETAK PDF / EXCEL -->
   <section id="tab3" class="card hidden">
     <div class="print-header">
       <h2 id="printDocTitle">REKAPITULASI KONFIRMASI PERPANJANGAN PENUGASAN ASN TAHUN 2027</h2>
@@ -528,14 +557,14 @@
 
     <div class="card-top no-print">
       <div>
-        <h2>Rekapan Detail Data Pegawai &amp; Cetak PDF</h2>
-        <p>Pilih cakupan <strong>Per Unit Kerja Asal</strong>, <strong>Per Unit Penugasan</strong>, atau <strong>Seluruh Data</strong> lalu klik <strong>Cetak / Simpan PDF</strong>.</p>
+        <h2>Rekapan Detail Data Pegawai, Cetak PDF &amp; Download Excel</h2>
+        <p>Pilih cakupan <strong>Per Unit Kerja Asal</strong>, <strong>Per Unit Penugasan</strong>, atau <strong>Seluruh Data</strong> lalu cetak PDF atau unduh Excel rapi.</p>
       </div>
       <div class="controls">
         <select id="modeCetakRekap" onchange="onModeRekapChange()">
-          <option value="all">Cetak / Tampil: Seluruh Data</option>
-          <option value="asal">Cetak / Tampil: Per Unit Kerja Asal</option>
-          <option value="penugasan">Cetak / Tampil: Per Unit Penugasan</option>
+          <option value="all">Cakupan: Seluruh Data</option>
+          <option value="asal">Cakupan: Per Unit Kerja Asal</option>
+          <option value="penugasan">Cakupan: Per Unit Penugasan</option>
         </select>
         <select id="pilihUnitRekap" class="hidden" onchange="renderRekapTable()"></select>
         <select id="filterStatusRekap" onchange="renderRekapTable()">
@@ -544,6 +573,7 @@
           <option value="🔴 Tidak Diperpanjang">🔴 Tidak Diperpanjang</option>
           <option value="🟡 Pending / Belum Konfirmasi">🟡 Pending / Belum Konfirmasi</option>
         </select>
+        <button class="btn btn-success" onclick="downloadExcelRekap()">📥 Download Excel (.xlsx)</button>
         <button class="btn btn-primary" onclick="cetakPdfRekap()">🖨️ Cetak / Simpan PDF</button>
       </div>
     </div>
@@ -565,7 +595,6 @@
             <th>TMT Mulai - Akhir</th>
             <th>Status Konfirmasi</th>
             <th>Catatan Konfirmasi</th>
-            <th>Nama Petugas</th>
           </tr>
         </thead>
         <tbody id="rekapTbody"></tbody>
@@ -708,8 +737,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // URL Web App Google Apps Script Anda
-  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyZiq4XbvVMG3TxRf3usFgdsnAZQrNj7E_z5X73ZDO-PDfMJxJ2oQUVfw2G3TDfSDoK/exec"; // Ganti dengan URL /exec Anda jika berubah
+  // TEMPELKAN URL WEB APP (/exec) APPS SCRIPT ANDA DI SINI:
+  const WEB_APP_URL = "https://script.google.com/macros/library/d/1LXOAnzy94MgG69mvBgh6__pdKdLpWM5XcJ2RVwyQu3NPnrgL8WNLmiGu/4";
 
   const STORE = {
     reguler: { records: [], uploads: {}, dirtyIds: new Set() },
@@ -721,17 +750,9 @@
   let selectedMonevSatker = null;
   let pendingDeleteId = null;
 
-  function activeData() {
-    return STORE[currentMode].records;
-  }
-
-  function activeUploads() {
-    return STORE[currentMode].uploads;
-  }
-
-  function activeDirty() {
-    return STORE[currentMode].dirtyIds;
-  }
+  function activeData() { return STORE[currentMode].records; }
+  function activeUploads() { return STORE[currentMode].uploads; }
+  function activeDirty() { return STORE[currentMode].dirtyIds; }
 
   async function loadAllData() {
     const overlay = document.getElementById("loadingOverlay");
@@ -755,7 +776,7 @@
         `Dashboard Penugasan ASN Reguler (${STORE.reguler.records.length} ASN) & Optimalisasi (${STORE.optimalisasi.records.length} ASN) Terintegrasi`;
 
       refreshAllViews();
-      showToast("✅ Data Reguler & Optimalisasi berhasil dimuat");
+      showToast("✅ Data Reguler & Optimalisasi berhasil diperbarui");
     } catch (err) {
       document.getElementById("loadingSubtext").textContent = "Error: " + err.message;
       showToast("❌ Gagal memuat data: " + err.message);
@@ -769,6 +790,7 @@
     currentMode = mode;
     selectedSatkerTab1 = null;
     selectedMonevSatker = null;
+    clearSummaryBoxActive();
 
     const btnReg = document.getElementById("btnModeReguler");
     const btnOpt = document.getElementById("btnModeOptimalisasi");
@@ -792,7 +814,10 @@
   function refreshAllViews() {
     updateSummary();
     renderSatkerListTab1();
-    if (selectedSatkerTab1) renderPegawaiSatker();
+    if (selectedSatkerTab1) {
+      updateUploadBanner();
+      renderPegawaiSatker();
+    }
     renderMonevTable();
     renderMonevPegawai();
     onModeRekapChange();
@@ -814,6 +839,41 @@
     document.getElementById("sumNoExt").textContent = noExt;
     document.getElementById("sumPend").textContent = pend;
     document.getElementById("sumUpload").textContent = `${uploadedCount} / ${satkers.length}`;
+  }
+
+  // ==================== KLIK KOTAK RINGKASAN DASHBOARD ====================
+  function clearSummaryBoxActive() {
+    ["boxAll", "boxExt", "boxNoExt", "boxPend", "boxUpload"].forEach(id => {
+      document.getElementById(id).classList.remove("box-active");
+    });
+  }
+
+  function onDashboardBoxClick(type) {
+    clearSummaryBoxActive();
+    selectedMonevSatker = null;
+    document.getElementById("searchMonev").value = "";
+    document.getElementById("filterStatusMonev").value = "";
+    document.getElementById("filterUploadMonev").value = "";
+
+    if (type === "all") {
+      document.getElementById("boxAll").classList.add("box-active");
+    } else if (type === "ext") {
+      document.getElementById("boxExt").classList.add("box-active");
+      document.getElementById("filterStatusMonev").value = "🟢 Diperpanjang";
+    } else if (type === "noExt") {
+      document.getElementById("boxNoExt").classList.add("box-active");
+      document.getElementById("filterStatusMonev").value = "🔴 Tidak Diperpanjang";
+    } else if (type === "pend") {
+      document.getElementById("boxPend").classList.add("box-active");
+      document.getElementById("filterStatusMonev").value = "🟡 Pending / Belum Konfirmasi";
+    } else if (type === "upload") {
+      document.getElementById("boxUpload").classList.add("box-active");
+      document.getElementById("filterUploadMonev").value = "Sudah Upload";
+    }
+
+    showTab("tab2");
+    renderMonevTable();
+    renderMonevPegawai();
   }
 
   function showTab(tabId) {
@@ -858,11 +918,12 @@
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>${idx + 1}</td>
-        <td><span class="satker-link" onclick="bukaDetailSatker('${escapeAttr(satker)}')">${escapeHtml(satker)}</span></td>
+        <td><span class="satker-link">${escapeHtml(satker)}</span></td>
         <td><strong>${items.length}</strong> ASN</td>
         <td>${done} / ${items.length} terkonfirmasi</td>
         <td>${badgeHtml}</td>
       `;
+      tr.querySelector(".satker-link").addEventListener("click", () => bukaDetailSatker(satker));
       tbody.appendChild(tr);
     });
   }
@@ -895,12 +956,46 @@
           ${up.keterangan ? ` — <span class="muted">${escapeHtml(up.keterangan)}</span>` : ""}
           <span class="muted">(${escapeHtml(up.uploadedAt)})</span>
         </div>
-        <a href="${up.fileUrl}" target="_blank" class="btn">📄 Lihat Berkas di Drive</a>
+        <div class="controls">
+          <a href="${up.fileUrl}" target="_blank" class="btn">📄 Lihat Berkas di Drive</a>
+          <button type="button" class="btn btn-danger" id="btnHapusBerkasSatker" onclick="hapusBerkasSatker()">🗑️ Hapus Berkas</button>
+        </div>
       `;
     } else {
       banner.innerHTML = `
         <div><span class="badge badge-no">Belum Upload</span> Belum ada berkas surat usulan perpanjangan yang diunggah untuk satuan kerja ini.</div>
       `;
+    }
+  }
+
+  async function hapusBerkasSatker() {
+    if (!selectedSatkerTab1) return;
+    if (!confirm(`Hapus berkas upload milik "${selectedSatkerTab1}" dari Google Drive & Database?`)) return;
+
+    const btn = document.getElementById("btnHapusBerkasSatker");
+    if (btn) btn.disabled = true;
+
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "deleteUpload",
+          mode: currentMode,
+          satkerAsal: selectedSatkerTab1
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal menghapus berkas.");
+
+      delete activeUploads()[selectedSatkerTab1];
+      updateUploadBanner();
+      updateSummary();
+      renderSatkerListTab1();
+      renderMonevTable();
+      showToast("🗑️ Berkas upload berhasil dihapus dari Drive & Spreadsheet");
+    } catch (err) {
+      showToast("❌ Gagal menghapus berkas: " + err.message);
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -1207,13 +1302,15 @@
   }
 
   // ==================== TAB 2: MONEV ====================
-  function onMonevSearchInput() {
+  function onMonevFilterChange() {
     renderMonevTable();
     renderMonevPegawai();
   }
 
   function refreshMonev() {
     selectedMonevSatker = null;
+    clearSummaryBoxActive();
+    document.getElementById("filterStatusMonev").value = "";
     document.getElementById("filterUploadMonev").value = "";
     document.getElementById("searchMonev").value = "";
     renderMonevTable();
@@ -1227,6 +1324,7 @@
   }
 
   function renderMonevTable() {
+    const fStatus = document.getElementById("filterStatusMonev").value;
     const fUpload = document.getElementById("filterUploadMonev").value;
     const q = (document.getElementById("searchMonev").value || "").toLowerCase();
     const list = activeData();
@@ -1253,6 +1351,7 @@
       const statusUpText = up ? "Sudah Upload" : "Belum Upload";
 
       if (fUpload && statusUpText !== fUpload) return;
+      if (fStatus && !items.some(x => x.status === fStatus)) return;
       if (q) {
         const matchSatker = satker.toLowerCase().includes(q);
         const matchEmp = items.some(x =>
@@ -1271,7 +1370,7 @@
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>${rowNo}</td>
-        <td><span class="satker-link" onclick="toggleMonevSatker('${escapeAttr(satker)}')">${escapeHtml(satker)}</span></td>
+        <td><span class="satker-link">${escapeHtml(satker)}</span></td>
         <td>${escapeHtml(units)}</td>
         <td><strong>${items.length}</strong></td>
         <td style="color:var(--green); font-weight:700;">${ext}</td>
@@ -1280,14 +1379,24 @@
         <td>${up ? '<span class="badge badge-ok">Sudah Upload</span>' : '<span class="badge badge-no">Belum Upload</span>'}</td>
         <td>${up ? `<a href="${up.fileUrl}" target="_blank">${escapeHtml(up.fileName)}</a>` : "-"}</td>
       `;
+      tr.querySelector(".satker-link").addEventListener("click", () => toggleMonevSatker(satker));
       tbody.appendChild(tr);
     });
   }
 
   function renderMonevPegawai() {
+    const fStatus = document.getElementById("filterStatusMonev").value;
+    const fUpload = document.getElementById("filterUploadMonev").value;
     const q = (document.getElementById("searchMonev").value || "").toLowerCase();
+    const uploads = activeUploads();
+
     const rows = activeData().filter(p => {
       if (selectedMonevSatker && p.satkerAsal !== selectedMonevSatker) return false;
+      if (fStatus && p.status !== fStatus) return false;
+      if (fUpload) {
+        const stUp = uploads[p.satkerAsal] ? "Sudah Upload" : "Belum Upload";
+        if (stUp !== fUpload) return false;
+      }
       if (q) {
         const hay = `${p.nama} ${p.nip} ${p.satkerAsal} ${p.jabatanAsal} ${p.jabatanPenugasan} ${p.unitPenugasan}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -1322,7 +1431,7 @@
     });
   }
 
-  // ==================== TAB 3: REKAPAN & PDF ====================
+  // ==================== TAB 3: REKAPAN, PDF & EXCEL ====================
   function onModeRekapChange() {
     const mode = document.getElementById("modeCetakRekap").value;
     const selUnit = document.getElementById("pilihUnitRekap");
@@ -1338,17 +1447,23 @@
     renderRekapTable();
   }
 
-  function renderRekapTable() {
+  function getFilteredRekapRows() {
     const mode = document.getElementById("modeCetakRekap").value;
     const unitVal = document.getElementById("pilihUnitRekap").value;
     const stVal = document.getElementById("filterStatusRekap").value;
 
-    const rows = activeData().filter(p => {
+    return activeData().filter(p => {
       if (mode === "asal" && p.satkerAsal !== unitVal) return false;
       if (mode === "penugasan" && p.unitPenugasan !== unitVal) return false;
       if (stVal && p.status !== stVal) return false;
       return true;
     });
+  }
+
+  function renderRekapTable() {
+    const mode = document.getElementById("modeCetakRekap").value;
+    const unitVal = document.getElementById("pilihUnitRekap").value;
+    const rows = getFilteredRekapRows();
 
     const modeLabel = currentMode === "reguler" ? "PENUGASAN ASN REGULER" : "PENUGASAN ASN OPTIMALISASI";
     document.getElementById("printDocTitle").textContent =
@@ -1374,7 +1489,6 @@
         <td>${escapeHtml(p.tmtMulai)} - ${escapeHtml(p.tmtAkhir)}</td>
         <td>${escapeHtml(p.status)}</td>
         <td>${escapeHtml(p.catatan)}</td>
-        <td>${escapeHtml(p.petugas)}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -1382,6 +1496,68 @@
 
   function cetakPdfRekap() {
     window.print();
+  }
+
+  function downloadExcelRekap() {
+    if (typeof XLSX === "undefined") {
+      showToast("❌ Pustaka Excel belum termuat, periksa koneksi internet");
+      return;
+    }
+
+    const mode = document.getElementById("modeCetakRekap").value;
+    const unitVal = document.getElementById("pilihUnitRekap").value;
+    const rows = getFilteredRekapRows();
+    const modeLabel = currentMode === "reguler" ? "PENUGASAN ASN REGULER" : "PENUGASAN ASN OPTIMALISASI";
+    const scopeLabel = mode === "all" ? `Cakupan: Seluruh Data (${rows.length} ASN)` : `Cakupan: ${unitVal} (${rows.length} ASN)`;
+
+    const wsData = [
+      [`REKAPITULASI KONFIRMASI PERPANJANGAN ${modeLabel} TAHUN 2027`],
+      [scopeLabel],
+      [],
+      [
+        "No", "Kategori", "Nama Lengkap", "NIP / NI PPPK", "Pangkat / Golongan",
+        "Satuan Kerja Asal (Eselon II)", "Jabatan Asal", "Jabatan Penugasan",
+        "Unit Penugasan (Penempatan)", "Nomor SK", "TMT Mulai - Akhir",
+        "Status Konfirmasi", "Catatan Konfirmasi"
+      ]
+    ];
+
+    rows.forEach((p, idx) => {
+      wsData.push([
+        idx + 1,
+        p.kategori,
+        p.nama,
+        String(p.nip || "-"),
+        p.pangkat,
+        p.satkerAsal,
+        p.jabatanAsal,
+        p.jabatanPenugasan,
+        p.unitPenugasan,
+        p.noSk,
+        `${p.tmtMulai} - ${p.tmtAkhir}`,
+        p.status,
+        p.catatan
+      ]);
+    });
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+    ws["!cols"] = [
+      { wch: 5 },  { wch: 10 }, { wch: 28 }, { wch: 21 }, { wch: 18 },
+      { wch: 34 }, { wch: 28 }, { wch: 28 }, { wch: 34 }, { wch: 24 },
+      { wch: 22 }, { wch: 26 }, { wch: 36 }
+    ];
+
+    ws["!merges"] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 12 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 12 } }
+    ];
+
+    XLSX.utils.book_append_sheet(wb, ws, "Rekap_Konfirmasi");
+    const safeTag = mode === "all" ? "Seluruh_Data" : unitVal.replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 35);
+    XLSX.writeFile(wb, `Rekap_ASN_2027_${currentMode.toUpperCase()}_${safeTag}.xlsx`);
+    showToast("✅ File Excel (.xlsx) berhasil diunduh");
   }
 
   // ==================== HELPERS ====================
