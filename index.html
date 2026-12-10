@@ -149,7 +149,6 @@
       padding: 10px 14px;
       cursor: pointer;
       transition: all 0.15s ease;
-      position: relative;
     }
 
     .summary-box:hover {
@@ -403,7 +402,7 @@
       <div class="card-top">
         <div>
           <h2>Daftar Satuan Kerja Asal (Eselon II)</h2>
-          <p>Klik nama Satuan Kerja Asal untuk membuka daftar pegawai penugasannya dan mengunggah/menghapus berkas perpanjangan.</p>
+          <p>Klik nama Satuan Kerja Asal untuk membuka daftar pegawai penugasannya, menambah pegawai baru, dan mengunggah/menghapus berkas perpanjangan.</p>
         </div>
         <input type="text" id="searchSatkerTab1" placeholder="Cari Satuan Kerja Asal..." oninput="renderSatkerListTab1()" />
       </div>
@@ -431,6 +430,7 @@
         </div>
         <div class="controls">
           <button class="btn" onclick="kembaliKeDaftarSatker()">← Kembali ke Satuan Kerja Asal</button>
+          <button class="btn btn-primary" onclick="bukaModalTambah()">➕ Tambah Pegawai</button>
           <button class="btn btn-primary" onclick="bukaModalUpload()">📤 Upload Berkas Satuan Kerja Asal</button>
           <button class="btn btn-success" id="btnSimpanKonfirmasi" onclick="simpanKonfirmasiSatker()">💾 Simpan Perubahan (<span id="dirtyCounter">0</span>)</button>
         </div>
@@ -633,11 +633,11 @@
   </div>
 </div>
 
-<!-- MODAL EDIT DATA PEGAWAI -->
+<!-- MODAL TAMBAH / EDIT DATA PEGAWAI -->
 <div id="editModal" class="modal-backdrop hidden">
   <div class="modal-box">
-    <h3>Edit Data Pegawai</h3>
-    <div class="muted">Perbarui informasi pegawai termasuk pemisahan Jabatan Asal dan Jabatan Penugasan.</div>
+    <h3 id="editModalTitle">Edit Data Pegawai</h3>
+    <div class="muted">Lengkapi atau perbarui informasi pegawai termasuk pemisahan Jabatan Asal dan Jabatan Penugasan.</div>
     <input type="hidden" id="editId" />
     <div class="modal-grid">
       <div class="modal-field">
@@ -654,7 +654,7 @@
       </div>
     </div>
     <div class="modal-field">
-      <label>Nama Lengkap</label>
+      <label>Nama Lengkap *</label>
       <input type="text" id="editNama" />
     </div>
     <div class="modal-grid">
@@ -1177,10 +1177,31 @@
     reader.readAsDataURL(file);
   }
 
-  // ==================== EDIT & HAPUS PEGAWAI ====================
+  // ==================== TAMBAH, EDIT & HAPUS PEGAWAI ====================
+  function bukaModalTambah() {
+    document.getElementById("editModalTitle").textContent = "Tambah Data Pegawai Baru";
+    document.getElementById("editId").value = "";
+    document.getElementById("editKategori").value = "PPPK";
+    document.getElementById("editNip").value = "";
+    document.getElementById("editNama").value = "";
+    document.getElementById("editPangkat").value = "";
+    document.getElementById("editSatkerAsal").value = selectedSatkerTab1 || "";
+    document.getElementById("editJabatanAsal").value = "";
+    document.getElementById("editJabatanPenugasan").value = "";
+    document.getElementById("editUnitPenugasan").value = "";
+    document.getElementById("editNoSk").value = "";
+    document.getElementById("editTmtMulai").value = "";
+    document.getElementById("editTmtAkhir").value = "";
+    document.getElementById("editStatus").value = "🟡 Pending / Belum Konfirmasi";
+    document.getElementById("editPetugas").value = "";
+    document.getElementById("editCatatan").value = "";
+    document.getElementById("editModal").classList.remove("hidden");
+  }
+
   function bukaModalEdit(id) {
     const p = activeData().find(x => x.id === id);
     if (!p) return;
+    document.getElementById("editModalTitle").textContent = "Edit Data Pegawai";
     document.getElementById("editId").value = p.id;
     document.getElementById("editKategori").value = p.kategori;
     document.getElementById("editNip").value = p.nip;
@@ -1204,23 +1225,28 @@
   }
 
   async function simpanEditPegawai() {
-    const id = Number(document.getElementById("editId").value);
-    const p = activeData().find(x => x.id === id);
-    if (!p) return;
+    const rawId = document.getElementById("editId").value;
+    const isNew = rawId === "";
+    const namaVal = document.getElementById("editNama").value.trim();
 
-    const updated = {
-      id: id,
+    if (!namaVal) {
+      showToast("⚠️ Nama Lengkap wajib diisi");
+      return;
+    }
+
+    const payloadRecord = {
+      id: isNew ? null : Number(rawId),
       kategori: document.getElementById("editKategori").value,
-      nip: document.getElementById("editNip").value.trim(),
-      nama: document.getElementById("editNama").value.trim(),
-      pangkat: document.getElementById("editPangkat").value.trim(),
-      satkerAsal: document.getElementById("editSatkerAsal").value.trim(),
-      jabatanAsal: document.getElementById("editJabatanAsal").value.trim(),
-      jabatanPenugasan: document.getElementById("editJabatanPenugasan").value.trim(),
-      unitPenugasan: document.getElementById("editUnitPenugasan").value.trim(),
-      noSk: document.getElementById("editNoSk").value.trim(),
-      tmtMulai: document.getElementById("editTmtMulai").value.trim(),
-      tmtAkhir: document.getElementById("editTmtAkhir").value.trim(),
+      nip: document.getElementById("editNip").value.trim() || "-",
+      nama: namaVal,
+      pangkat: document.getElementById("editPangkat").value.trim() || "-",
+      satkerAsal: document.getElementById("editSatkerAsal").value.trim() || selectedSatkerTab1,
+      jabatanAsal: document.getElementById("editJabatanAsal").value.trim() || "-",
+      jabatanPenugasan: document.getElementById("editJabatanPenugasan").value.trim() || "-",
+      unitPenugasan: document.getElementById("editUnitPenugasan").value.trim() || "-",
+      noSk: document.getElementById("editNoSk").value.trim() || "-",
+      tmtMulai: document.getElementById("editTmtMulai").value.trim() || "-",
+      tmtAkhir: document.getElementById("editTmtAkhir").value.trim() || "-",
       status: document.getElementById("editStatus").value,
       petugas: document.getElementById("editPetugas").value.trim(),
       catatan: document.getElementById("editCatatan").value.trim()
@@ -1232,23 +1258,32 @@
       const res = await fetch(WEB_APP_URL, {
         method: "POST",
         body: JSON.stringify({
-          action: "updateRecord",
+          action: isNew ? "addRecord" : "updateRecord",
           mode: currentMode,
-          record: updated
+          record: payloadRecord
         })
       });
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Gagal update data.");
+      if (!json.ok) throw new Error(json.error || "Gagal menyimpan data pegawai.");
 
-      Object.assign(p, updated);
-      activeDirty().delete(id);
-      updateDirtyCounter();
+      if (isNew) {
+        activeData().push(json.record);
+        document.getElementById("countBadgeReguler").textContent = `${STORE.reguler.records.length} ASN`;
+        document.getElementById("countBadgeOptimalisasi").textContent = `${STORE.optimalisasi.records.length} ASN`;
+        showToast("✅ Pegawai baru berhasil ditambahkan ke Spreadsheet");
+      } else {
+        const p = activeData().find(x => x.id === Number(rawId));
+        if (p) Object.assign(p, payloadRecord);
+        activeDirty().delete(Number(rawId));
+        updateDirtyCounter();
+        showToast("✅ Data pegawai berhasil diperbarui");
+      }
+
       updateSummary();
       renderPegawaiSatker();
       tutupModalEdit();
-      showToast("✅ Data pegawai berhasil diperbarui");
     } catch (err) {
-      showToast("❌ Gagal memperbarui: " + err.message);
+      showToast("❌ Gagal menyimpan: " + err.message);
     } finally {
       btn.disabled = false;
     }
