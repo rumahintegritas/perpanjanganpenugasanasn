@@ -1228,16 +1228,39 @@
     const rawId = document.getElementById("editId").value;
     const isNew = rawId === "";
     const namaVal = document.getElementById("editNama").value.trim();
+    const nipVal = document.getElementById("editNip").value.trim() || "-";
 
     if (!namaVal) {
       showToast("⚠️ Nama Lengkap wajib diisi");
       return;
     }
 
+    const normNama = namaVal.toLowerCase().replace(/\s+/g, " ");
+    const normNip = nipVal.replace(/\s+/g, "");
+    const excludeId = isNew ? null : Number(rawId);
+
+    const dupNip = normNip !== "-" && normNip !== ""
+      ? activeData().find(x => x.id !== excludeId && String(x.nip || "").replace(/\s+/g, "") === normNip)
+      : null;
+
+    if (dupNip) {
+      alert(`Data ditolak!\n\nNIP ${nipVal} sudah terdaftar atas nama:\n• Nama: ${dupNip.nama}\n• Satker Asal: ${dupNip.satkerAsal}`);
+      return;
+    }
+
+    const dupNama = activeData().find(
+      x => x.id !== excludeId && String(x.nama || "").toLowerCase().replace(/\s+/g, " ") === normNama
+    );
+
+    if (dupNama) {
+      alert(`Data ditolak!\n\nNama "${dupNama.nama}" sudah terdaftar:\n• NIP: ${dupNama.nip}\n• Satker Asal: ${dupNama.satkerAsal}`);
+      return;
+    }
+
     const payloadRecord = {
       id: isNew ? null : Number(rawId),
       kategori: document.getElementById("editKategori").value,
-      nip: document.getElementById("editNip").value.trim() || "-",
+      nip: nipVal,
       nama: namaVal,
       pangkat: document.getElementById("editPangkat").value.trim() || "-",
       satkerAsal: document.getElementById("editSatkerAsal").value.trim() || selectedSatkerTab1,
@@ -1283,7 +1306,7 @@
       renderPegawaiSatker();
       tutupModalEdit();
     } catch (err) {
-      showToast("❌ Gagal menyimpan: " + err.message);
+      showToast("❌ " + err.message);
     } finally {
       btn.disabled = false;
     }
