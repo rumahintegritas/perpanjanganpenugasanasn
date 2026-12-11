@@ -217,6 +217,8 @@
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
     .btn-primary:hover:not(:disabled) { background: #1e40af; }
+    .btn-dark { background: var(--navy); border-color: var(--navy); color: #ffffff; }
+    .btn-dark:hover:not(:disabled) { background: #1e293b; }
     .btn-success { background: var(--green); border-color: var(--green); color: #ffffff; }
     .btn-success:hover:not(:disabled) { background: #166534; }
     .btn-danger { background: #ffffff; border-color: #fca5a5; color: var(--red); }
@@ -316,14 +318,38 @@
       .container { max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; padding: 0; margin: 0; }
       .table-wrap { overflow: visible; }
-      table { width: 100%; border-collapse: collapse; font-size: 8pt; }
-      th, td { border: 1px solid #334155; padding: 4px 5px; color: #000000; }
+      table { width: 100%; border-collapse: collapse; font-size: 8.2pt; }
+      th, td { border: 1px solid #334155; padding: 5px 6px; color: #000000; }
       th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       tr { page-break-inside: avoid; }
-      .print-header { display: block; margin-bottom: 10px; }
-      .print-header h2 { margin: 0 0 2px; font-size: 12.5pt; }
-      .print-header p { margin: 0; font-size: 8.5pt; color: #334155; }
+
+      .print-header { display: block; margin-bottom: 12px; }
+      .print-header h2 { margin: 0 0 3px; font-size: 12.5pt; }
+      .print-header p { margin: 0; font-size: 9.5pt; color: #1e293b; }
       .print-footer { display: flex; justify-content: space-between; margin-top: 18px; font-size: 8.5pt; page-break-inside: avoid; }
+
+      /* MODE CETAK OPSIONAL (LAMPIRAN BERSIH) */
+      body.print-clean .print-header {
+        text-align: center;
+        margin-bottom: 14px;
+      }
+      body.print-clean .print-header h2 {
+        font-size: 13pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      body.print-clean .print-header p {
+        font-size: 11pt;
+        font-weight: 700;
+        color: #000000;
+      }
+      body.print-clean .col-status-catatan {
+        display: none !important;
+      }
+      body.print-clean .print-footer {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -551,14 +577,14 @@
   <!-- TAB 3: REKAPAN & CETAK PDF / EXCEL -->
   <section id="tab3" class="card hidden">
     <div class="print-header">
-      <h2 id="printDocTitle">REKAPITULASI KONFIRMASI PERPANJANGAN PENUGASAN ASN TAHUN 2027</h2>
+      <h2 id="printDocTitle">REKAPITULASI KONFIRMASI PERPANJANGAN PENUGASAN ASN REGULER TAHUN 2027</h2>
       <p id="printDocScope">Cakupan: Seluruh Data</p>
     </div>
 
     <div class="card-top no-print">
       <div>
         <h2>Rekapan Detail Data Pegawai, Cetak PDF &amp; Download Excel</h2>
-        <p>Pilih cakupan <strong>Per Unit Kerja Asal</strong>, <strong>Per Unit Penugasan</strong>, atau <strong>Seluruh Data</strong> lalu cetak PDF atau unduh Excel rapi.</p>
+        <p>Pilih cakupan <strong>Per Unit Kerja Asal</strong>, <strong>Per Unit Penugasan</strong>, atau <strong>Seluruh Data</strong> lalu pilih format cetak PDF atau unduh Excel.</p>
       </div>
       <div class="controls">
         <select id="modeCetakRekap" onchange="onModeRekapChange()">
@@ -574,7 +600,8 @@
           <option value="🟡 Pending / Belum Konfirmasi">🟡 Pending / Belum Konfirmasi</option>
         </select>
         <button class="btn btn-success" onclick="downloadExcelRekap()">📥 Download Excel (.xlsx)</button>
-        <button class="btn btn-primary" onclick="cetakPdfRekap()">🖨️ Cetak / Simpan PDF</button>
+        <button class="btn btn-primary" onclick="cetakPdfRekap('full')">🖨️ Cetak PDF (Lengkap)</button>
+        <button class="btn btn-dark" onclick="cetakPdfRekap('clean')">📄 Cetak PDF (Lampiran Bersih)</button>
       </div>
     </div>
 
@@ -593,8 +620,8 @@
             <th>Unit Penugasan (Penempatan)</th>
             <th>Nomor SK</th>
             <th>TMT Mulai - Akhir</th>
-            <th>Status Konfirmasi</th>
-            <th>Catatan Konfirmasi</th>
+            <th class="col-status-catatan">Status Konfirmasi</th>
+            <th class="col-status-catatan">Catatan Konfirmasi</th>
           </tr>
         </thead>
         <tbody id="rekapTbody"></tbody>
@@ -1519,16 +1546,7 @@
   }
 
   function renderRekapTable() {
-    const mode = document.getElementById("modeCetakRekap").value;
-    const unitVal = document.getElementById("pilihUnitRekap").value;
     const rows = getFilteredRekapRows();
-
-    const modeLabel = currentMode === "reguler" ? "PENUGASAN ASN REGULER" : "PENUGASAN ASN OPTIMALISASI";
-    document.getElementById("printDocTitle").textContent =
-      `REKAPITULASI KONFIRMASI PERPANJANGAN ${modeLabel} TAHUN 2027`;
-    document.getElementById("printDocScope").textContent =
-      mode === "all" ? `Cakupan: Seluruh Data (${rows.length} ASN)` : `Cakupan: ${unitVal} (${rows.length} ASN)`;
-
     const tbody = document.getElementById("rekapTbody");
     tbody.innerHTML = "";
     rows.forEach((p, idx) => {
@@ -1545,16 +1563,40 @@
         <td>${escapeHtml(p.unitPenugasan)}</td>
         <td>${escapeHtml(p.noSk)}</td>
         <td>${escapeHtml(p.tmtMulai)} - ${escapeHtml(p.tmtAkhir)}</td>
-        <td>${escapeHtml(p.status)}</td>
-        <td>${escapeHtml(p.catatan)}</td>
+        <td class="col-status-catatan">${escapeHtml(p.status)}</td>
+        <td class="col-status-catatan">${escapeHtml(p.catatan)}</td>
       `;
       tbody.appendChild(tr);
     });
   }
 
-  function cetakPdfRekap() {
+  function cetakPdfRekap(styleMode) {
+    const scopeMode = document.getElementById("modeCetakRekap").value;
+    const unitVal = document.getElementById("pilihUnitRekap").value;
+    const rows = getFilteredRekapRows();
+    const jenisLabel = currentMode === "reguler" ? "ASN REGULER" : "ASN OPTIMALISASI";
+
+    const titleEl = document.getElementById("printDocTitle");
+    const scopeEl = document.getElementById("printDocScope");
+
+    if (styleMode === "clean") {
+      document.body.classList.add("print-clean");
+      titleEl.textContent = `Rekapitulasi Perpanjangan Penugasan ${jenisLabel} Tahun 2027`;
+      scopeEl.textContent = scopeMode === "all" ? "Seluruh Satuan Kerja" : unitVal;
+    } else {
+      document.body.classList.remove("print-clean");
+      titleEl.textContent = `REKAPITULASI KONFIRMASI PERPANJANGAN PENUGASAN ${jenisLabel} TAHUN 2027`;
+      scopeEl.textContent = scopeMode === "all"
+        ? `Cakupan: Seluruh Data (${rows.length} ASN)`
+        : `Cakupan: ${unitVal} (${rows.length} ASN)`;
+    }
+
     window.print();
   }
+
+  window.addEventListener("afterprint", () => {
+    document.body.classList.remove("print-clean");
+  });
 
   function downloadExcelRekap() {
     if (typeof XLSX === "undefined") {
