@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitoring & Konfirmasi Perpanjangan Penugasan ASN 2027</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     :root {
       --navy: #0f172a;
@@ -219,6 +222,8 @@
     .btn-primary:hover:not(:disabled) { background: #1e40af; }
     .btn-dark { background: var(--navy); border-color: var(--navy); color: #ffffff; }
     .btn-dark:hover:not(:disabled) { background: #1e293b; }
+    .btn-teal { background: #0f766e; border-color: #0f766e; color: #ffffff; }
+    .btn-teal:hover:not(:disabled) { background: #115e59; }
     .btn-success { background: var(--green); border-color: var(--green); color: #ffffff; }
     .btn-success:hover:not(:disabled) { background: #166534; }
     .btn-danger { background: #ffffff; border-color: #fca5a5; color: var(--red); }
@@ -356,7 +361,7 @@
 <body>
 
 <div id="loadingOverlay" class="loading-overlay">
-  <div style="font-size:15px; margin-bottom:6px;">⏳ Memuat Data Penugasan ASN (Reguler &amp; Optimalisasi)...</div>
+  <div style="font-size:15px; margin-bottom:6px;" id="loadingTitle">⏳ Memuat Data Penugasan ASN (Reguler &amp; Optimalisasi)...</div>
   <div class="muted" id="loadingSubtext">Menghubungkan ke Google Spreadsheet &amp; Google Drive</div>
 </div>
 
@@ -584,7 +589,7 @@
     <div class="card-top no-print">
       <div>
         <h2>Rekapan Detail Data Pegawai, Cetak PDF &amp; Download Excel</h2>
-        <p>Pilih cakupan <strong>Per Unit Kerja Asal</strong>, <strong>Per Unit Penugasan</strong>, atau <strong>Seluruh Data</strong> lalu pilih format cetak PDF atau unduh Excel.</p>
+        <p>Cetak satuan per unit/seluruh data, atau klik <strong>Download Semua PDF Bersih (.zip)</strong> untuk mengunduh seluruh file PDF terpisah per satuan kerja sekaligus.</p>
       </div>
       <div class="controls">
         <select id="modeCetakRekap" onchange="onModeRekapChange()">
@@ -602,6 +607,7 @@
         <button class="btn btn-success" onclick="downloadExcelRekap()">📥 Download Excel (.xlsx)</button>
         <button class="btn btn-primary" onclick="cetakPdfRekap('full')">🖨️ Cetak PDF (Lengkap)</button>
         <button class="btn btn-dark" onclick="cetakPdfRekap('clean')">📄 Cetak PDF (Lampiran Bersih)</button>
+        <button class="btn btn-teal" id="btnZipSemuaPdf" onclick="downloadZipSemuaPdfBersih()">📦 Download Semua PDF Bersih (.zip)</button>
       </div>
     </div>
 
@@ -783,6 +789,8 @@
 
   async function loadAllData() {
     const overlay = document.getElementById("loadingOverlay");
+    document.getElementById("loadingTitle").textContent = "⏳ Memuat Data Penugasan ASN (Reguler & Optimalisasi)...";
+    document.getElementById("loadingSubtext").textContent = "Menghubungkan ke Google Spreadsheet & Google Drive";
     overlay.classList.remove("hidden");
     try {
       const res = await fetch(WEB_APP_URL);
@@ -1597,6 +1605,178 @@
   window.addEventListener("afterprint", () => {
     document.body.classList.remove("print-clean");
   });
+
+  // ==================== DOWNLOAD ZIP SEMUA PDF BERSIH PER UNIT ====================
+  function buildCleanUnitPdfBlob(unitName, rows, jenisLabel) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const pageWidth = doc.internal.pageSize.getWidth();
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.text(`REKAPITULASI PERPANJANGAN PENUGASAN ${jenisLabel} TAHUN 2027`, pageWidth / 2, 14, { align: "center" });
+
+    doc.setFontSize(10.5);
+    const subLines = doc.splitTextToSize(unitName, pageWidth - 24);
+    doc.text(subLines, pageWidth / 2, 20, { align: "center" });
+
+    const startY = 20 + (subLines.length * 5) + 3;
+
+    const head = [[
+      "No", "Kategori", "Nama Lengkap", "NIP / NI PPPK", "Pangkat / Golongan",
+      "Satuan Kerja Asal (Eselon II)", "Jabatan Asal", "Jabatan Penugasan",
+      "Unit Penugasan (Penempatan)", "Nomor SK", "TMT Mulai - Akhir"
+    ]];
+
+    const body = rows.map((p, idx) => [
+      idx + 1,
+      p.kategori,
+      p.nama,
+      String(p.nip || "-"),
+      p.pangkat,
+      p.satkerAsal,
+      p.jabatanAsal,
+      p.jabatanPenugasan,
+      p.unitPenugasan,
+      p.noSk,
+      `${p.tmtMulai} - ${p.tmtAkhir}`
+    ]);
+
+    doc.autoTable({
+      head: head,
+      body: body,
+      startY: startY,
+      margin: { left: 10, right: 10, top: 12, bottom: 12 },
+      theme: "grid",
+      styles: {
+        font: "helvetica",
+        fontSize: 7.2,
+        cellPadding: 1.8,
+        textColor: [0, 0, 0],
+        lineColor: [51, 65, 85],
+        lineWidth: 0.2,
+        overflow: "linebreak",
+        valign: "top"
+      },
+      headStyles: {
+        fillColor: [226, 232, 240],
+        textColor: [15, 23, 42],
+        fontStyle: "bold",
+        valign: "middle"
+      },
+      columnStyles: {
+        0: { cellWidth: 8, halign: "center" },
+        1: { cellWidth: 14 },
+        2: { cellWidth: 30 },
+        3: { cellWidth: 27 },
+        4: { cellWidth: 22 },
+        5: { cellWidth: 34 },
+        6: { cellWidth: 28 },
+        7: { cellWidth: 28 },
+        8: { cellWidth: 34 },
+        9: { cellWidth: 26 },
+        10: { cellWidth: 26 }
+      }
+    });
+
+    return doc.output("blob");
+  }
+
+  async function downloadZipSemuaPdfBersih() {
+    if (typeof window.jspdf === "undefined" || typeof JSZip === "undefined") {
+      showToast("❌ Pustaka PDF/ZIP belum termuat, periksa koneksi internet");
+      return;
+    }
+
+    const scopeMode = document.getElementById("modeCetakRekap").value;
+    const stVal = document.getElementById("filterStatusRekap").value;
+    const groupField = scopeMode === "penugasan" ? "unitPenugasan" : "satkerAsal";
+
+    const filtered = activeData().filter(p => {
+      if (stVal && p.status !== stVal) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      showToast("⚠️ Tidak ada data pegawai sesuai filter status saat ini");
+      return;
+    }
+
+    const groups = {};
+    filtered.forEach(p => {
+      const key = p[groupField] || "(Tidak Tercantum)";
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(p);
+    });
+
+    const unitNames = Object.keys(groups).sort();
+    const jenisLabel = currentMode === "reguler" ? "ASN REGULER" : "ASN OPTIMALISASI";
+
+    const btn = document.getElementById("btnZipSemuaPdf");
+    const overlay = document.getElementById("loadingOverlay");
+    const titleEl = document.getElementById("loadingTitle");
+    const subEl = document.getElementById("loadingSubtext");
+
+    btn.disabled = true;
+    titleEl.textContent = `📦 Membuat ${unitNames.length} File PDF Bersih ke dalam ZIP...`;
+    subEl.textContent = "Mohon tunggu sebentar...";
+    overlay.classList.remove("hidden");
+
+    await new Promise(r => setTimeout(r, 60));
+
+    try {
+      const zip = new JSZip();
+      const usedNames = new Set();
+
+      for (let i = 0; i < unitNames.length; i++) {
+        const unit = unitNames[i];
+        subEl.textContent = `Memproses (${i + 1}/${unitNames.length}): ${unit}`;
+
+        const pdfBlob = buildCleanUnitPdfBlob(unit, groups[unit], jenisLabel);
+        let safeFile = unit.replace(/[\\/:*?"<>|]/g, "_").replace(/\s+/g, " ").trim().slice(0, 90);
+        if (!safeFile) safeFile = `Unit_${i + 1}`;
+
+        let finalName = `${safeFile}.pdf`;
+        let dupIdx = 2;
+        while (usedNames.has(finalName.toLowerCase())) {
+          finalName = `${safeFile}_${dupIdx}.pdf`;
+          dupIdx++;
+        }
+        usedNames.add(finalName.toLowerCase());
+
+        zip.file(finalName, pdfBlob);
+
+        if (i % 8 === 7) {
+          await new Promise(r => setTimeout(r, 15));
+        }
+      }
+
+      subEl.textContent = "Mengompresi arsip .zip...";
+      const zipBlob = await zip.generateAsync({ type: "blob" });
+
+      const groupTag = scopeMode === "penugasan" ? "Per_Unit_Penugasan" : "Per_Satker_Asal";
+      const statusTag = stVal
+        ? "_" + stVal.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "")
+        : "";
+      const zipFileName = `Rekap_Bersih_ASN_2027_${currentMode.toUpperCase()}_${groupTag}${statusTag}.zip`;
+
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = zipFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      showToast(`✅ Berhasil mengunduh ${unitNames.length} file PDF dalam 1 ZIP`);
+    } catch (err) {
+      showToast("❌ Gagal membuat ZIP: " + err.message);
+    } finally {
+      overlay.classList.add("hidden");
+      btn.disabled = false;
+    }
+  }
 
   function downloadExcelRekap() {
     if (typeof XLSX === "undefined") {
