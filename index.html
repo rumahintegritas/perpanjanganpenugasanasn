@@ -23,6 +23,8 @@
       --red-bg: #fee2e2;
       --amber: #b45309;
       --amber-bg: #fef3c7;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
     }
 
     * { box-sizing: border-box; }
@@ -122,6 +124,18 @@
       border: 1px solid var(--border);
     }
 
+    .admin-bar {
+      background: var(--purple-bg);
+      border-bottom: 1px solid #c4b5fd;
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: #4c1d95;
+    }
+
     .container { max-width: 1440px; margin: 18px auto; padding: 0 16px 40px; }
     .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 
@@ -137,6 +151,8 @@
     }
 
     .tab-btn.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .tab-btn.tab-admin { border-color: #c4b5fd; color: var(--purple); }
+    .tab-btn.tab-admin.active { background: var(--purple); color: #ffffff; border-color: var(--purple); }
 
     .summary-strip {
       display: grid;
@@ -192,13 +208,14 @@
 
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    select, input[type="text"], input[type="file"] {
+    select, input[type="text"], input[type="password"], input[type="file"], textarea {
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 6px 10px;
       font-size: 12.5px;
       background: #ffffff;
       color: var(--navy);
+      font-family: inherit;
     }
 
     .btn {
@@ -224,10 +241,14 @@
     .btn-dark:hover:not(:disabled) { background: #1e293b; }
     .btn-teal { background: #0f766e; border-color: #0f766e; color: #ffffff; }
     .btn-teal:hover:not(:disabled) { background: #115e59; }
+    .btn-purple { background: var(--purple); border-color: var(--purple); color: #ffffff; }
+    .btn-purple:hover:not(:disabled) { background: #5b21b6; }
     .btn-success { background: var(--green); border-color: var(--green); color: #ffffff; }
     .btn-success:hover:not(:disabled) { background: #166534; }
     .btn-danger { background: #ffffff; border-color: #fca5a5; color: var(--red); }
     .btn-danger:hover:not(:disabled) { background: #fef2f2; }
+    .btn-danger-solid { background: var(--red); border-color: var(--red); color: #ffffff; }
+    .btn-danger-solid:hover:not(:disabled) { background: #991b1b; }
 
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -241,6 +262,8 @@
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .badge-ok { background: var(--green-bg); color: var(--green); }
     .badge-no { background: var(--red-bg); color: var(--red); }
+    .badge-warn { background: var(--amber-bg); color: var(--amber); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
 
     .upload-banner {
       background: #f8fafc;
@@ -256,13 +279,41 @@
       font-size: 12px;
     }
 
+    .info-notice {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .warn-notice {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .admin-section {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+      background: #ffffff;
+    }
+
     .muted { color: var(--muted); font-size: 11.5px; }
     .hidden { display: none !important; }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -275,7 +326,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       width: 100%;
-      max-width: 600px;
+      max-width: 620px;
       padding: 18px;
       max-height: 90vh;
       overflow-y: auto;
@@ -285,7 +336,7 @@
     .modal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
     .modal-field { margin-top: 10px; }
     .modal-field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
-    .modal-field input, .modal-field select { width: 100%; }
+    .modal-field input, .modal-field select, .modal-field textarea { width: 100%; }
     .modal-actions { margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px; }
 
     .print-header, .print-footer { display: none; }
@@ -296,11 +347,13 @@
       right: 18px;
       background: var(--navy);
       color: #ffffff;
-      padding: 9px 14px;
+      padding: 10px 15px;
       border-radius: 6px;
       font-size: 12.5px;
       z-index: 200;
       display: none;
+      max-width: 440px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
     }
 
     .loading-overlay {
@@ -319,7 +372,7 @@
     @media print {
       @page { size: A4 landscape; margin: 12mm; }
       body { background: #ffffff; color: #000000; font-size: 9pt; }
-      header, .top-mode-bar, .nav-tabs, .summary-strip, .no-print, .toast, .modal-backdrop, .loading-overlay { display: none !important; }
+      header, .top-mode-bar, .admin-bar, .nav-tabs, .summary-strip, .no-print, .toast, .modal-backdrop, .loading-overlay { display: none !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; padding: 0; margin: 0; }
       .table-wrap { overflow: visible; }
@@ -333,7 +386,6 @@
       .print-header p { margin: 0; font-size: 9.5pt; color: #1e293b; }
       .print-footer { display: flex; justify-content: space-between; margin-top: 18px; font-size: 8.5pt; page-break-inside: avoid; }
 
-      /* MODE CETAK OPSIONAL (LAMPIRAN BERSIH) */
       body.print-clean .print-header {
         text-align: center;
         margin-bottom: 14px;
@@ -371,9 +423,23 @@
     <p id="headerSubtitle">Dashboard Penugasan ASN Reguler &amp; Optimalisasi Terintegrasi Google Spreadsheet</p>
   </div>
   <div class="controls">
+    <button id="btnHeaderAdmin" class="btn btn-purple hidden" onclick="bukaModalAdminLogin()">🛡️ Login Admin</button>
     <button class="btn" onclick="loadAllData()">↻ Refresh Data Dashboard</button>
   </div>
 </header>
+
+<!-- BAR KHUSUS JIKA URL DIAKSES DENGAN ?mode=admin -->
+<div id="adminStatusBar" class="admin-bar hidden no-print">
+  <div>
+    <strong>🛡️ MODE ADMINISTRATOR (?mode=admin)</strong> —
+    <span id="adminSessionDesc">Sesi Admin terkunci. Silakan masukkan PIN Administrator untuk membuka Panel Approval, Restore Trash &amp; Backup.</span>
+  </div>
+  <div class="controls">
+    <button id="btnAdminUnlock" class="btn btn-purple" onclick="bukaModalAdminLogin()">🔑 Masukkan PIN Admin</button>
+    <button id="btnAdminSync" class="btn hidden" onclick="loadAdminPanelData()">↻ Muat Ulang Antrean &amp; Trash</button>
+    <button id="btnAdminLogout" class="btn btn-danger hidden" onclick="logoutAdmin()">🔒 Kunci Sesi Admin</button>
+  </div>
+</div>
 
 <div class="top-mode-bar no-print">
   <div class="mode-cards">
@@ -425,6 +491,9 @@
     <button class="tab-btn active" id="btnTab1" onclick="showTab('tab1')">1. Isi &amp; Konfirmasi per Satker</button>
     <button class="tab-btn" id="btnTab2" onclick="showTab('tab2')">2. Monev Satuan Kerja</button>
     <button class="tab-btn" id="btnTab3" onclick="showTab('tab3')">3. Rekapan &amp; Cetak PDF / Excel</button>
+    <button class="tab-btn tab-admin hidden" id="btnTab4" onclick="showTab('tab4')">
+      4. 🛡️ Panel Admin (Approval &amp; Restore <span id="badgeAdminCount">0</span>)
+    </button>
   </div>
 
   <!-- TAB 1 -->
@@ -433,7 +502,7 @@
       <div class="card-top">
         <div>
           <h2>Daftar Satuan Kerja Asal (Eselon II)</h2>
-          <p>Klik nama Satuan Kerja Asal untuk membuka daftar pegawai penugasannya, menambah pegawai baru, dan mengunggah/menghapus berkas perpanjangan.</p>
+          <p>Klik nama Satuan Kerja Asal untuk membuka daftar pegawai penugasannya, mengusulkan pegawai baru, dan mengunggah/menghapus berkas perpanjangan.</p>
         </div>
         <input type="text" id="searchSatkerTab1" placeholder="Cari Satuan Kerja Asal..." oninput="renderSatkerListTab1()" />
       </div>
@@ -461,7 +530,7 @@
         </div>
         <div class="controls">
           <button class="btn" onclick="kembaliKeDaftarSatker()">← Kembali ke Satuan Kerja Asal</button>
-          <button class="btn btn-primary" onclick="bukaModalTambah()">➕ Tambah Pegawai</button>
+          <button class="btn btn-primary" onclick="bukaModalTambah()">➕ Usulkan Pegawai Baru</button>
           <button class="btn btn-primary" onclick="bukaModalUpload()">📤 Upload Berkas Satuan Kerja Asal</button>
           <button class="btn btn-success" id="btnSimpanKonfirmasi" onclick="simpanKonfirmasiSatker()">💾 Simpan Perubahan (<span id="dirtyCounter">0</span>)</button>
         </div>
@@ -604,6 +673,7 @@
           <option value="🔴 Tidak Diperpanjang">🔴 Tidak Diperpanjang</option>
           <option value="🟡 Pending / Belum Konfirmasi">🟡 Pending / Belum Konfirmasi</option>
         </select>
+        <button class="btn" onclick="resetFilterRekap()" title="Reset cakupan & status filter Tab 3">↻ Reset Filter</button>
         <button class="btn btn-success" onclick="downloadExcelRekap()">📥 Download Excel (.xlsx)</button>
         <button class="btn btn-primary" onclick="cetakPdfRekap('full')">🖨️ Cetak PDF (Lengkap)</button>
         <button class="btn btn-dark" onclick="cetakPdfRekap('clean')">📄 Cetak PDF (Lampiran Bersih)</button>
@@ -643,6 +713,84 @@
       </div>
     </div>
   </section>
+
+  <!-- TAB 4: PANEL ADMIN (APPROVAL, RESTORE TRASH & BACKUP) -->
+  <section id="tab4" class="card hidden">
+    <div class="card-top">
+      <div>
+        <h2>🛡️ Panel Administrator — Validasi Usulan Pegawai, Restore Trash &amp; Backup</h2>
+        <p>Mengelola mode aktif: <strong id="adminModeLabel">PENUGASAN ASN REGULER</strong>. Gunakan tombol switcher Reguler / Optimalisasi di atas untuk berpindah database.</p>
+      </div>
+      <div class="controls">
+        <button class="btn btn-purple" onclick="loadAdminPanelData()">↻ Refresh Panel Admin</button>
+        <button class="btn btn-teal" onclick="buatSnapshotSheetAdmin()">🗂️ Buat Sheet Backup di Spreadsheet</button>
+        <button class="btn btn-success" onclick="downloadBackupExcelAdmin()">📥 Download Backup Excel Lengkap</button>
+      </div>
+    </div>
+
+    <!-- BAGIAN 1: ANTREAN PERSETUJUAN TAMBAH PEGAWAI -->
+    <div class="admin-section">
+      <div class="card-top">
+        <div>
+          <h2 style="color:var(--purple);">1. Antrean Persetujuan Penambahan Pegawai Baru (<span id="pendingCountLabel">0</span>)</h2>
+          <p>Usulan penambahan pegawai dari user tidak langsung muncul di daftar aktif sebelum dicentang dan disetujui oleh Admin.</p>
+        </div>
+        <div class="controls">
+          <button class="btn btn-success" onclick="prosesApprovalAdmin('approve')">✅ Setujui &amp; Aktifkan Terpilih</button>
+          <button class="btn btn-danger" onclick="prosesApprovalAdmin('reject')">✖️ Tolak &amp; Hapus Usulan Terpilih</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32px;"><input type="checkbox" id="chkAllPending" onchange="toggleAllPendingCheckboxes(this.checked)" /></th>
+              <th>Waktu Usul</th>
+              <th>Petugas Pengusul</th>
+              <th>Kategori</th>
+              <th>Nama Lengkap &amp; NIP</th>
+              <th>Pangkat / Gol</th>
+              <th>Satker Asal</th>
+              <th>Jabatan Asal → Penugasan</th>
+              <th>Unit Penugasan</th>
+              <th>No SK &amp; TMT</th>
+              <th>Status &amp; Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="adminPendingTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BAGIAN 2: KOTAK SAMPAH (TRASH_DATA) & RESTORE -->
+    <div class="admin-section">
+      <div class="card-top">
+        <div>
+          <h2 style="color:var(--red);">2. Riwayat Penghapusan &amp; Pemulihan Data / Berkas (<span id="trashCountLabel">0</span>)</h2>
+          <p>Semua data pegawai atau berkas upload yang dihapus user tersimpan aman di sini beserta nama petugas penghapus dan alasannya.</p>
+        </div>
+        <input type="text" id="searchTrashAdmin" placeholder="Cari nama pegawai, file, atau petugas penghapus..." oninput="renderAdminTables()" style="min-width:290px;" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu Hapus</th>
+              <th>Jenis</th>
+              <th>Dihapus Oleh (Petugas)</th>
+              <th>Alasan Penghapusan</th>
+              <th>Detail Data Pegawai / Berkas</th>
+              <th>Satker Asal</th>
+              <th>Aksi Pemulihan</th>
+            </tr>
+          </thead>
+          <tbody id="adminTrashTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- MODAL UPLOAD BERKAS -->
@@ -670,8 +818,13 @@
 <div id="editModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <h3 id="editModalTitle">Edit Data Pegawai</h3>
-    <div class="muted">Lengkapi atau perbarui informasi pegawai termasuk pemisahan Jabatan Asal dan Jabatan Penugasan.</div>
+    <div class="muted" id="editModalSubtitle">Lengkapi atau perbarui informasi pegawai termasuk pemisahan Jabatan Asal dan Jabatan Penugasan.</div>
     <input type="hidden" id="editId" />
+
+    <div id="addApprovalNotice" class="info-notice hidden">
+      🛡️ <strong>Validasi Admin:</strong> Usulan pegawai baru akan masuk ke antrean verifikasi Administrator terlebih dahulu (tidak langsung tampil di daftar aktif sebelum disetujui Admin).
+    </div>
+
     <div class="modal-grid">
       <div class="modal-field">
         <label>Kategori</label>
@@ -740,8 +893,8 @@
         </select>
       </div>
       <div class="modal-field">
-        <label>Nama Petugas</label>
-        <input type="text" id="editPetugas" />
+        <label id="labelEditPetugas">Nama Petugas</label>
+        <input type="text" id="editPetugas" placeholder="Tuliskan nama petugas..." />
       </div>
     </div>
     <div class="modal-field">
@@ -755,14 +908,41 @@
   </div>
 </div>
 
-<!-- MODAL HAPUS DATA PEGAWAI -->
+<!-- MODAL KONFIRMASI HAPUS (WAJIB NAMA PETUGAS) -->
 <div id="deleteModal" class="modal-backdrop hidden">
-  <div class="modal-box" style="max-width:420px;">
-    <h3>Hapus Data Pegawai Tidak Sesuai</h3>
-    <p class="muted" id="deleteTargetDesc" style="margin-top:6px;"></p>
+  <div class="modal-box" style="max-width:460px;">
+    <h3 id="deleteModalTitle">⚠️ Konfirmasi Penghapusan</h3>
+    <p id="deleteTargetDesc" style="margin:8px 0; font-weight:600;"></p>
+    <div class="warn-notice">
+      Apakah Anda yakin akan menghapus data ini? Aktivitas penghapusan akan dicatat dalam riwayat audit dan memerlukan nama petugas yang bertanggung jawab.
+    </div>
+    <div class="modal-field">
+      <label for="deletePetugasInput">Nama Petugas Penghapus *</label>
+      <input type="text" id="deletePetugasInput" placeholder="Wajib tuliskan nama lengkap petugas..." oninput="onDeleteInputChange()" />
+    </div>
+    <div class="modal-field">
+      <label for="deleteReasonInput">Alasan Penghapusan (Opsional)</label>
+      <input type="text" id="deleteReasonInput" placeholder="Misal: Duplikat data / Pensiun / Salah input berkas" />
+    </div>
     <div class="modal-actions">
       <button class="btn" onclick="tutupModalDelete()">Batal</button>
-      <button class="btn btn-danger" id="btnKonfirmasiHapus" onclick="konfirmasiHapusPegawai()">🗑️ Ya, Hapus Data</button>
+      <button class="btn btn-danger-solid" id="btnKonfirmasiHapus" disabled onclick="eksekusiHapus()">🗑️ Ya, Yakin Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LOGIN ADMIN -->
+<div id="adminLoginModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:380px;">
+    <h3>🔑 Verifikasi Akses Administrator</h3>
+    <p class="muted">Masukkan PIN Administrator untuk mengakses panel persetujuan pegawai baru, pemulihan data terhapus, dan backup.</p>
+    <div class="modal-field">
+      <label for="adminPinInput">PIN Administrator *</label>
+      <input type="password" id="adminPinInput" placeholder="Masukkan PIN..." onkeydown="if(event.key==='Enter') submitAdminLogin()" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="tutupModalAdminLogin()">Batal</button>
+      <button class="btn btn-purple" id="btnSubmitAdminPin" onclick="submitAdminLogin()">Masuk Mode Admin</button>
     </div>
   </div>
 </div>
@@ -774,18 +954,30 @@
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwBnCghcNS-zcfUkP0CLiFbr_7QigNunOHAQdcmASs2f_07G5gkyFYZAk0kZxogUC-y/exec";
 
   const STORE = {
-    reguler: { records: [], uploads: {}, dirtyIds: new Set() },
-    optimalisasi: { records: [], uploads: {}, dirtyIds: new Set() }
+    reguler: { records: [], uploads: {}, dirtyIds: new Set(), pending: [], trash: [] },
+    optimalisasi: { records: [], uploads: {}, dirtyIds: new Set(), pending: [], trash: [] }
   };
 
   let currentMode = "reguler";
   let selectedSatkerTab1 = null;
   let selectedMonevSatker = null;
-  let pendingDeleteId = null;
+
+  // State konfirmasi hapus (type: 'record' | 'upload')
+  let deleteContext = { type: null, id: null, satkerAsal: null };
+
+  // State mode=admin
+  const isAdminUrl = new URLSearchParams(window.location.search).get("mode") === "admin";
+  let adminPinSession = "";
 
   function activeData() { return STORE[currentMode].records; }
   function activeUploads() { return STORE[currentMode].uploads; }
   function activeDirty() { return STORE[currentMode].dirtyIds; }
+
+  function initAdminModeUi() {
+    if (!isAdminUrl) return;
+    document.getElementById("adminStatusBar").classList.remove("hidden");
+    document.getElementById("btnHeaderAdmin").classList.remove("hidden");
+  }
 
   async function loadAllData() {
     const overlay = document.getElementById("loadingOverlay");
@@ -811,6 +1003,9 @@
         `Dashboard Penugasan ASN Reguler (${STORE.reguler.records.length} ASN) & Optimalisasi (${STORE.optimalisasi.records.length} ASN) Terintegrasi`;
 
       refreshAllViews();
+      if (adminPinSession) {
+        await loadAdminPanelData(true);
+      }
       showToast("✅ Data Reguler & Optimalisasi berhasil diperbarui");
     } catch (err) {
       document.getElementById("loadingSubtext").textContent = "Error: " + err.message;
@@ -835,10 +1030,12 @@
       btnReg.classList.add("active");
       btnOpt.classList.remove("active", "opt-active");
       info.innerHTML = 'Mode Aktif: <strong>Penugasan ASN Reguler</strong> • Sheet &amp; Folder Reguler';
+      document.getElementById("adminModeLabel").textContent = "PENUGASAN ASN REGULER";
     } else {
       btnReg.classList.remove("active");
       btnOpt.classList.add("active", "opt-active");
       info.innerHTML = 'Mode Aktif: <strong>Penugasan ASN Optimalisasi</strong> • Sheet &amp; Folder Optimalisasi';
+      document.getElementById("adminModeLabel").textContent = "PENUGASAN ASN OPTIMALISASI";
     }
 
     document.getElementById("satkerListView").classList.remove("hidden");
@@ -856,6 +1053,10 @@
     renderMonevTable();
     renderMonevPegawai();
     onModeRekapChange();
+    if (adminPinSession) {
+      updateAdminBadgeCount();
+      renderAdminTables();
+    }
   }
 
   function updateSummary() {
@@ -912,17 +1113,21 @@
   }
 
   function showTab(tabId) {
-    ["tab1", "tab2", "tab3"].forEach(id => {
-      document.getElementById(id).classList.toggle("hidden", id !== tabId);
+    ["tab1", "tab2", "tab3", "tab4"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden", id !== tabId);
     });
-    ["btnTab1", "btnTab2", "btnTab3"].forEach((btnId, idx) => {
-      document.getElementById(btnId).classList.toggle("active", `tab${idx + 1}` === tabId);
+    ["btnTab1", "btnTab2", "btnTab3", "btnTab4"].forEach((btnId, idx) => {
+      const btn = document.getElementById(btnId);
+      if (btn) btn.classList.toggle("active", `tab${idx + 1}` === tabId);
     });
     if (tabId === "tab2") {
       renderMonevTable();
       renderMonevPegawai();
     } else if (tabId === "tab3") {
       onModeRekapChange();
+    } else if (tabId === "tab4" && adminPinSession) {
+      renderAdminTables();
     }
   }
 
@@ -993,44 +1198,13 @@
         </div>
         <div class="controls">
           <a href="${up.fileUrl}" target="_blank" class="btn">📄 Lihat Berkas di Drive</a>
-          <button type="button" class="btn btn-danger" id="btnHapusBerkasSatker" onclick="hapusBerkasSatker()">🗑️ Hapus Berkas</button>
+          <button type="button" class="btn btn-danger" onclick="bukaModalDeleteUpload()">🗑️ Hapus Berkas</button>
         </div>
       `;
     } else {
       banner.innerHTML = `
         <div><span class="badge badge-no">Belum Upload</span> Belum ada berkas surat usulan perpanjangan yang diunggah untuk satuan kerja ini.</div>
       `;
-    }
-  }
-
-  async function hapusBerkasSatker() {
-    if (!selectedSatkerTab1) return;
-    if (!confirm(`Hapus berkas upload milik "${selectedSatkerTab1}" dari Google Drive & Database?`)) return;
-
-    const btn = document.getElementById("btnHapusBerkasSatker");
-    if (btn) btn.disabled = true;
-
-    try {
-      const res = await fetch(WEB_APP_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "deleteUpload",
-          mode: currentMode,
-          satkerAsal: selectedSatkerTab1
-        })
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Gagal menghapus berkas.");
-
-      delete activeUploads()[selectedSatkerTab1];
-      updateUploadBanner();
-      updateSummary();
-      renderSatkerListTab1();
-      renderMonevTable();
-      showToast("🗑️ Berkas upload berhasil dihapus dari Drive & Spreadsheet");
-    } catch (err) {
-      showToast("❌ Gagal menghapus berkas: " + err.message);
-      if (btn) btn.disabled = false;
     }
   }
 
@@ -1076,7 +1250,7 @@
         <td><input type="text" value="${escapeAttr(p.petugas)}" placeholder="Petugas..." onchange="onChangePetugas(${p.id}, this.value)" style="width:105px;" /></td>
         <td style="white-space:nowrap;">
           <button class="btn" onclick="bukaModalEdit(${p.id})" title="Edit Data">✏️</button>
-          <button class="btn btn-danger" onclick="bukaModalDelete(${p.id})" title="Hapus Data">🗑️</button>
+          <button class="btn btn-danger" onclick="bukaModalDeletePegawai(${p.id})" title="Hapus Data">🗑️</button>
         </td>
       `;
       tbody.appendChild(tr);
@@ -1212,9 +1386,14 @@
     reader.readAsDataURL(file);
   }
 
-  // ==================== TAMBAH, EDIT & HAPUS PEGAWAI ====================
+  // ==================== USUL TAMBAH & EDIT PEGAWAI ====================
   function bukaModalTambah() {
-    document.getElementById("editModalTitle").textContent = "Tambah Data Pegawai Baru";
+    document.getElementById("editModalTitle").textContent = "Usulkan Penambahan Pegawai Baru";
+    document.getElementById("editModalSubtitle").textContent = "Isi data pegawai dan nama petugas pengusul. Data akan diverifikasi Admin sebelum tampil aktif.";
+    document.getElementById("addApprovalNotice").classList.remove("hidden");
+    document.getElementById("labelEditPetugas").textContent = "Nama Petugas Pengusul *";
+    document.getElementById("btnSimpanEdit").textContent = "📨 Kirim Usulan ke Admin";
+
     document.getElementById("editId").value = "";
     document.getElementById("editKategori").value = "PPPK";
     document.getElementById("editNip").value = "";
@@ -1237,6 +1416,11 @@
     const p = activeData().find(x => x.id === id);
     if (!p) return;
     document.getElementById("editModalTitle").textContent = "Edit Data Pegawai";
+    document.getElementById("editModalSubtitle").textContent = "Perbarui informasi pegawai termasuk pemisahan Jabatan Asal dan Jabatan Penugasan.";
+    document.getElementById("addApprovalNotice").classList.add("hidden");
+    document.getElementById("labelEditPetugas").textContent = "Nama Petugas";
+    document.getElementById("btnSimpanEdit").textContent = "Simpan Data Pegawai";
+
     document.getElementById("editId").value = p.id;
     document.getElementById("editKategori").value = p.kategori;
     document.getElementById("editNip").value = p.nip;
@@ -1264,9 +1448,15 @@
     const isNew = rawId === "";
     const namaVal = document.getElementById("editNama").value.trim();
     const nipVal = document.getElementById("editNip").value.trim() || "-";
+    const petugasVal = document.getElementById("editPetugas").value.trim();
 
     if (!namaVal) {
       showToast("⚠️ Nama Lengkap wajib diisi");
+      return;
+    }
+    if (isNew && !petugasVal) {
+      showToast("⚠️ Nama Petugas Pengusul wajib diisi");
+      document.getElementById("editPetugas").focus();
       return;
     }
 
@@ -1279,7 +1469,7 @@
       : null;
 
     if (dupNip) {
-      alert(`Data ditolak!\n\nNIP ${nipVal} sudah terdaftar atas nama:\n• Nama: ${dupNip.nama}\n• Satker Asal: ${dupNip.satkerAsal}`);
+      alert(`Data ditolak!\n\nNIP ${nipVal} sudah terdaftar aktif atas nama:\n• Nama: ${dupNip.nama}\n• Satker Asal: ${dupNip.satkerAsal}`);
       return;
     }
 
@@ -1288,7 +1478,7 @@
     );
 
     if (dupNama) {
-      alert(`Data ditolak!\n\nNama "${dupNama.nama}" sudah terdaftar:\n• NIP: ${dupNama.nip}\n• Satker Asal: ${dupNama.satkerAsal}`);
+      alert(`Data ditolak!\n\nNama "${dupNama.nama}" sudah terdaftar aktif:\n• NIP: ${dupNama.nip}\n• Satker Asal: ${dupNama.satkerAsal}`);
       return;
     }
 
@@ -1306,7 +1496,7 @@
       tmtMulai: document.getElementById("editTmtMulai").value.trim() || "-",
       tmtAkhir: document.getElementById("editTmtAkhir").value.trim() || "-",
       status: document.getElementById("editStatus").value,
-      petugas: document.getElementById("editPetugas").value.trim(),
+      petugas: petugasVal,
       catatan: document.getElementById("editCatatan").value.trim()
     };
 
@@ -1318,28 +1508,28 @@
         body: JSON.stringify({
           action: isNew ? "addRecord" : "updateRecord",
           mode: currentMode,
-          record: payloadRecord
+          record: payloadRecord,
+          submittedBy: petugasVal
         })
       });
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Gagal menyimpan data pegawai.");
+      if (!json.ok) throw new Error(json.error || "Gagal memproses data pegawai.");
 
       if (isNew) {
-        activeData().push(json.record);
-        document.getElementById("countBadgeReguler").textContent = `${STORE.reguler.records.length} ASN`;
-        document.getElementById("countBadgeOptimalisasi").textContent = `${STORE.optimalisasi.records.length} ASN`;
-        showToast("✅ Pegawai baru berhasil ditambahkan ke Spreadsheet");
+        tutupModalEdit();
+        alert(`Usulan penambahan pegawai "${namaVal}" berhasil dikirim!\n\nData telah dicatat atas nama petugas "${petugasVal}" dan menunggu persetujuan (centang validasi) Administrator sebelum tampil di daftar aktif.`);
+        if (adminPinSession) await loadAdminPanelData(true);
+        showToast("📨 Usulan pegawai dikirim ke antrean persetujuan Admin");
       } else {
         const p = activeData().find(x => x.id === Number(rawId));
         if (p) Object.assign(p, payloadRecord);
         activeDirty().delete(Number(rawId));
         updateDirtyCounter();
+        updateSummary();
+        renderPegawaiSatker();
+        tutupModalEdit();
         showToast("✅ Data pegawai berhasil diperbarui");
       }
-
-      updateSummary();
-      renderPegawaiSatker();
-      tutupModalEdit();
     } catch (err) {
       showToast("❌ " + err.message);
     } finally {
@@ -1347,49 +1537,110 @@
     }
   }
 
-  function bukaModalDelete(id) {
+  // ==================== KONFIRMASI HAPUS (WAJIB NAMA PETUGAS) ====================
+  function bukaModalDeletePegawai(id) {
     const p = activeData().find(x => x.id === id);
     if (!p) return;
-    pendingDeleteId = id;
+    deleteContext = { type: "record", id: id, satkerAsal: p.satkerAsal };
+    document.getElementById("deleteModalTitle").textContent = "⚠️ Konfirmasi Hapus Data Pegawai";
     document.getElementById("deleteTargetDesc").textContent =
-      `Hapus data pegawai ${p.nama} (${p.nip}) secara permanen dari Spreadsheet?`;
+      `Pegawai: ${p.nama} (NIP: ${p.nip}) — ${p.satkerAsal}`;
+    document.getElementById("deletePetugasInput").value = "";
+    document.getElementById("deleteReasonInput").value = "";
+    document.getElementById("btnKonfirmasiHapus").disabled = true;
     document.getElementById("deleteModal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("deletePetugasInput").focus(), 50);
+  }
+
+  function bukaModalDeleteUpload() {
+    if (!selectedSatkerTab1) return;
+    const up = activeUploads()[selectedSatkerTab1];
+    if (!up) return;
+    deleteContext = { type: "upload", id: null, satkerAsal: selectedSatkerTab1 };
+    document.getElementById("deleteModalTitle").textContent = "⚠️ Konfirmasi Hapus Berkas Upload";
+    document.getElementById("deleteTargetDesc").textContent =
+      `Berkas: ${up.fileName} — Satker: ${selectedSatkerTab1}`;
+    document.getElementById("deletePetugasInput").value = "";
+    document.getElementById("deleteReasonInput").value = "";
+    document.getElementById("btnKonfirmasiHapus").disabled = true;
+    document.getElementById("deleteModal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("deletePetugasInput").focus(), 50);
+  }
+
+  function onDeleteInputChange() {
+    const namaPetugas = document.getElementById("deletePetugasInput").value.trim();
+    document.getElementById("btnKonfirmasiHapus").disabled = namaPetugas.length < 2;
   }
 
   function tutupModalDelete() {
-    pendingDeleteId = null;
+    deleteContext = { type: null, id: null, satkerAsal: null };
     document.getElementById("deleteModal").classList.add("hidden");
   }
 
-  async function konfirmasiHapusPegawai() {
-    if (!pendingDeleteId) return;
+  async function eksekusiHapus() {
+    const deletedBy = document.getElementById("deletePetugasInput").value.trim();
+    const deleteReason = document.getElementById("deleteReasonInput").value.trim();
+    if (!deletedBy) {
+      showToast("⚠️ Nama petugas penghapus wajib diisi");
+      return;
+    }
+
     const btn = document.getElementById("btnKonfirmasiHapus");
     btn.disabled = true;
+
     try {
-      const res = await fetch(WEB_APP_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "deleteRecord",
-          mode: currentMode,
-          id: pendingDeleteId
-        })
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Gagal menghapus data.");
+      if (deleteContext.type === "record") {
+        const targetId = deleteContext.id;
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "deleteRecord",
+            mode: currentMode,
+            id: targetId,
+            deletedBy: deletedBy,
+            deleteReason: deleteReason
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Gagal menghapus data.");
 
-      STORE[currentMode].records = activeData().filter(x => x.id !== pendingDeleteId);
-      activeDirty().delete(pendingDeleteId);
-      document.getElementById("countBadgeReguler").textContent = `${STORE.reguler.records.length} ASN`;
-      document.getElementById("countBadgeOptimalisasi").textContent = `${STORE.optimalisasi.records.length} ASN`;
+        STORE[currentMode].records = activeData().filter(x => x.id !== targetId);
+        activeDirty().delete(targetId);
+        document.getElementById("countBadgeReguler").textContent = `${STORE.reguler.records.length} ASN`;
+        document.getElementById("countBadgeOptimalisasi").textContent = `${STORE.optimalisasi.records.length} ASN`;
 
-      updateDirtyCounter();
-      updateSummary();
-      renderPegawaiSatker();
-      tutupModalDelete();
-      showToast("🗑️ Data pegawai berhasil dihapus");
+        updateDirtyCounter();
+        updateSummary();
+        renderPegawaiSatker();
+        tutupModalDelete();
+        showToast(`🗑️ Data dihapus & dicatat atas nama ${deletedBy}`);
+      } else if (deleteContext.type === "upload") {
+        const targetSatker = deleteContext.satkerAsal;
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "deleteUpload",
+            mode: currentMode,
+            satkerAsal: targetSatker,
+            deletedBy: deletedBy,
+            deleteReason: deleteReason
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Gagal menghapus berkas.");
+
+        delete activeUploads()[targetSatker];
+        updateUploadBanner();
+        updateSummary();
+        renderSatkerListTab1();
+        renderMonevTable();
+        tutupModalDelete();
+        showToast(`🗑️ Berkas dihapus & dicatat atas nama ${deletedBy}`);
+      }
+
+      if (adminPinSession) await loadAdminPanelData(true);
     } catch (err) {
       showToast("❌ Gagal menghapus: " + err.message);
-    } finally {
       btn.disabled = false;
     }
   }
@@ -1525,6 +1776,13 @@
   }
 
   // ==================== TAB 3: REKAPAN, PDF & EXCEL ====================
+  function resetFilterRekap() {
+    document.getElementById("modeCetakRekap").value = "all";
+    document.getElementById("filterStatusRekap").value = "";
+    onModeRekapChange();
+    showToast("↻ Filter Tab 3 dikembalikan ke Seluruh Data");
+  }
+
   function onModeRekapChange() {
     const mode = document.getElementById("modeCetakRekap").value;
     const selUnit = document.getElementById("pilihUnitRekap");
@@ -1606,7 +1864,6 @@
     document.body.classList.remove("print-clean");
   });
 
-  // ==================== DOWNLOAD ZIP SEMUA PDF BERSIH PER UNIT ====================
   function buildCleanUnitPdfBlob(unitName, rows, jenisLabel) {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
@@ -1840,13 +2097,293 @@
     showToast("✅ File Excel (.xlsx) berhasil diunduh");
   }
 
+  // ==================== FUNGSI MODE ADMIN (?mode=admin) ====================
+  function bukaModalAdminLogin() {
+    document.getElementById("adminPinInput").value = "";
+    document.getElementById("adminLoginModal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("adminPinInput").focus(), 50);
+  }
+
+  function tutupModalAdminLogin() {
+    document.getElementById("adminLoginModal").classList.add("hidden");
+  }
+
+  async function submitAdminLogin() {
+    const pin = document.getElementById("adminPinInput").value.trim();
+    if (!pin) {
+      showToast("⚠️ Masukkan PIN Administrator");
+      return;
+    }
+    const btn = document.getElementById("btnSubmitAdminPin");
+    btn.disabled = true;
+    try {
+      adminPinSession = pin;
+      await loadAdminPanelData(true);
+      tutupModalAdminLogin();
+
+      document.getElementById("adminSessionDesc").textContent = "Sesi Admin AKTIF — Anda dapat menyetujui usulan pegawai baru, memulihkan data terhapus, dan membuat backup.";
+      document.getElementById("btnAdminUnlock").classList.add("hidden");
+      document.getElementById("btnHeaderAdmin").classList.add("hidden");
+      document.getElementById("btnAdminSync").classList.remove("hidden");
+      document.getElementById("btnAdminLogout").classList.remove("hidden");
+      document.getElementById("btnTab4").classList.remove("hidden");
+
+      showTab("tab4");
+      showToast("🛡️ Berhasil masuk ke Mode Administrator");
+    } catch (err) {
+      adminPinSession = "";
+      showToast("❌ " + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function logoutAdmin() {
+    adminPinSession = "";
+    STORE.reguler.pending = [];
+    STORE.reguler.trash = [];
+    STORE.optimalisasi.pending = [];
+    STORE.optimalisasi.trash = [];
+
+    document.getElementById("adminSessionDesc").textContent = "Sesi Admin terkunci. Silakan masukkan PIN Administrator untuk membuka Panel Approval, Restore Trash & Backup.";
+    document.getElementById("btnAdminUnlock").classList.remove("hidden");
+    document.getElementById("btnHeaderAdmin").classList.remove("hidden");
+    document.getElementById("btnAdminSync").classList.add("hidden");
+    document.getElementById("btnAdminLogout").classList.add("hidden");
+    document.getElementById("btnTab4").classList.add("hidden");
+    showTab("tab1");
+    showToast("🔒 Sesi Administrator dikunci");
+  }
+
+  async function loadAdminPanelData(silent) {
+    if (!adminPinSession) return;
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "adminGetPanelData",
+        pin: adminPinSession
+      })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Gagal memuat data panel admin.");
+
+    STORE.reguler.pending = json.reguler.pending || [];
+    STORE.reguler.trash = json.reguler.trash || [];
+    STORE.optimalisasi.pending = json.optimalisasi.pending || [];
+    STORE.optimalisasi.trash = json.optimalisasi.trash || [];
+
+    updateAdminBadgeCount();
+    renderAdminTables();
+    if (!silent) showToast("↻ Data Antrean Approval & Trash Admin diperbarui");
+  }
+
+  function updateAdminBadgeCount() {
+    const totalPending = STORE.reguler.pending.length + STORE.optimalisasi.pending.length;
+    document.getElementById("badgeAdminCount").textContent = totalPending > 0 ? `(${totalPending} Usulan)` : "";
+  }
+
+  function toggleAllPendingCheckboxes(checked) {
+    document.querySelectorAll(".chk-pending-item").forEach(cb => { cb.checked = checked; });
+  }
+
+  function renderAdminTables() {
+    const pendingList = STORE[currentMode].pending || [];
+    const trashList = STORE[currentMode].trash || [];
+    const qTrash = (document.getElementById("searchTrashAdmin").value || "").toLowerCase();
+
+    document.getElementById("pendingCountLabel").textContent = pendingList.length;
+    document.getElementById("chkAllPending").checked = false;
+
+    const pTbody = document.getElementById("adminPendingTbody");
+    pTbody.innerHTML = "";
+    if (pendingList.length === 0) {
+      pTbody.innerHTML = `<tr><td colspan="11" class="muted" style="text-align:center; padding:14px;">Tidak ada usulan penambahan pegawai baru yang menunggu persetujuan pada mode ini.</td></tr>`;
+    } else {
+      pendingList.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="checkbox" class="chk-pending-item" value="${escapeAttr(item.pendingId)}" /></td>
+          <td><span class="muted">${escapeHtml(item.submittedAt)}</span></td>
+          <td><span class="badge badge-purple">${escapeHtml(item.submittedBy)}</span></td>
+          <td><strong>${escapeHtml(item.kategori)}</strong></td>
+          <td><strong>${escapeHtml(item.nama)}</strong><br/><span class="muted">${escapeHtml(item.nip)}</span></td>
+          <td>${escapeHtml(item.pangkat)}</td>
+          <td>${escapeHtml(item.satkerAsal)}</td>
+          <td>${escapeHtml(item.jabatanAsal)}<br/><span class="muted">→ ${escapeHtml(item.jabatanPenugasan)}</span></td>
+          <td>${escapeHtml(item.unitPenugasan)}</td>
+          <td>${escapeHtml(item.noSk)}<br/><span class="muted">${escapeHtml(item.tmtMulai)} s.d. ${escapeHtml(item.tmtAkhir)}</span></td>
+          <td>${escapeHtml(item.status)}<br/><span class="muted">${escapeHtml(item.catatan)}</span></td>
+        `;
+        pTbody.appendChild(tr);
+      });
+    }
+
+    const filteredTrash = trashList.filter(t => {
+      if (!qTrash) return true;
+      const hay = `${t.deletedBy} ${t.deleteReason} ${t.nama} ${t.nip} ${t.fileName} ${t.satkerAsal}`.toLowerCase();
+      return hay.includes(qTrash);
+    });
+
+    document.getElementById("trashCountLabel").textContent = filteredTrash.length;
+    const tTbody = document.getElementById("adminTrashTbody");
+    tTbody.innerHTML = "";
+
+    if (filteredTrash.length === 0) {
+      tTbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center; padding:14px;">Kotak sampah (Trash_Data) kosong.</td></tr>`;
+    } else {
+      filteredTrash.forEach(item => {
+        const isUpload = item.deletedType === "upload";
+        const detailHtml = isUpload
+          ? `<strong>📄 ${escapeHtml(item.fileName)}</strong> (${item.sizeKb} KB)<br/><span class="muted">Upload awal: ${escapeHtml(item.uploadedAt)}</span>`
+          : `<strong>👤 ${escapeHtml(item.nama)}</strong> (${escapeHtml(item.kategori)} • NIP: ${escapeHtml(item.nip)})<br/><span class="muted">${escapeHtml(item.jabatanAsal)} → ${escapeHtml(item.unitPenugasan)}</span>`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="muted">${escapeHtml(item.deletedAt)}</span></td>
+          <td>${isUpload ? '<span class="badge badge-warn">Berkas Upload</span>' : '<span class="badge badge-no">Data Pegawai</span>'}</td>
+          <td><strong>${escapeHtml(item.deletedBy)}</strong></td>
+          <td>${escapeHtml(item.deleteReason || "-")}</td>
+          <td>${detailHtml}</td>
+          <td>${escapeHtml(item.satkerAsal)}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-success" onclick="restoreItemAdmin('${escapeAttr(item.trashId)}')">♻️ Restore</button>
+            <button class="btn btn-danger" onclick="hapusPermanenAdmin('${escapeAttr(item.trashId)}')">✖️ Hapus Permanen</button>
+          </td>
+        `;
+        tTbody.appendChild(tr);
+      });
+    }
+  }
+
+  async function prosesApprovalAdmin(decision) {
+    const selectedIds = [...document.querySelectorAll(".chk-pending-item:checked")].map(cb => cb.value);
+    if (selectedIds.length === 0) {
+      showToast("⚠️ Centang minimal satu usulan pegawai terlebih dahulu");
+      return;
+    }
+
+    const label = decision === "approve" ? "menyetujui & mengaktifkan" : "menolak & menghapus";
+    if (!confirm(`Yakin ingin ${label} ${selectedIds.length} usulan pegawai terpilih pada mode ${currentMode.toUpperCase()}?`)) return;
+
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: decision === "approve" ? "adminApproveRecords" : "adminRejectRecords",
+          mode: currentMode,
+          pin: adminPinSession,
+          pendingIds: selectedIds
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal memproses persetujuan.");
+
+      await loadAllData();
+      showToast(decision === "approve"
+        ? `✅ ${json.approvedCount} usulan disetujui dan masuk ke daftar aktif`
+        : `🗑️ ${json.rejectedCount} usulan ditolak`);
+    } catch (err) {
+      showToast("❌ " + err.message);
+    }
+  }
+
+  async function restoreItemAdmin(trashId) {
+    if (!confirm("Pulihkan (Restore) item ini kembali ke data aktif?")) return;
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "adminRestoreItem",
+          mode: currentMode,
+          pin: adminPinSession,
+          trashId: trashId
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal memulihkan item.");
+
+      await loadAllData();
+      showToast("♻️ Data/berkas berhasil dipulihkan ke daftar aktif");
+    } catch (err) {
+      showToast("❌ " + err.message);
+    }
+  }
+
+  async function hapusPermanenAdmin(trashId) {
+    if (!confirm("Hapus permanen item ini dari Trash_Data? Tindakan ini tidak dapat dibatalkan.")) return;
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "adminPermanentDelete",
+          mode: currentMode,
+          pin: adminPinSession,
+          trashId: trashId
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal menghapus permanen.");
+
+      await loadAdminPanelData(true);
+      showToast("🗑️ Item dihapus permanen dari Trash_Data");
+    } catch (err) {
+      showToast("❌ " + err.message);
+    }
+  }
+
+  async function buatSnapshotSheetAdmin() {
+    if (!confirm(`Buat sheet salinan cadangan (Backup_Tanggal) di dalam Google Spreadsheet ${currentMode.toUpperCase()}?`)) return;
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "adminCreateSnapshot",
+          mode: currentMode,
+          pin: adminPinSession
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal membuat backup sheet.");
+
+      showToast(`✅ Sheet cadangan "${json.sheetName}" berhasil dibuat di Spreadsheet`);
+    } catch (err) {
+      showToast("❌ " + err.message);
+    }
+  }
+
+  function downloadBackupExcelAdmin() {
+    if (typeof XLSX === "undefined") {
+      showToast("❌ Pustaka Excel belum termuat");
+      return;
+    }
+    const wb = XLSX.utils.book_new();
+    const activeRows = activeData().map(p => ({
+      ID: p.id, Kategori: p.kategori, Nama: p.nama, NIP: p.nip, Pangkat: p.pangkat,
+      Satker_Asal: p.satkerAsal, Jabatan_Asal: p.jabatanAsal, Jabatan_Penugasan: p.jabatanPenugasan,
+      Unit_Penugasan: p.unitPenugasan, No_SK: p.noSk, TMT_Mulai: p.tmtMulai, TMT_Akhir: p.tmtAkhir,
+      Status: p.status, Catatan: p.catatan, Petugas: p.petugas
+    }));
+    const uploadRows = Object.values(activeUploads());
+    const pendingRows = STORE[currentMode].pending || [];
+    const trashRows = STORE[currentMode].trash || [];
+
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(activeRows), "Master_Data");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(uploadRows), "Uploads");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pendingRows), "Pending_Approval");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trashRows), "Trash_Data");
+
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    XLSX.writeFile(wb, `FULL_BACKUP_${currentMode.toUpperCase()}_${stamp}.xlsx`);
+    showToast("✅ File Full Backup Excel berhasil diunduh");
+  }
+
   // ==================== HELPERS ====================
   function showToast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.style.display = "block";
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3500);
+    window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3800);
   }
 
   function escapeHtml(str) {
@@ -1861,7 +2398,10 @@
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
 
-  window.addEventListener("DOMContentLoaded", loadAllData);
+  window.addEventListener("DOMContentLoaded", () => {
+    initAdminModeUi();
+    loadAllData();
+  });
 </script>
 </body>
 </html>
