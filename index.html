@@ -424,7 +424,7 @@
   </div>
   <div class="controls">
     <button id="btnHeaderAdmin" class="btn btn-purple hidden" onclick="bukaModalAdminLogin()">🛡️ Login Admin</button>
-    <button class="btn" onclick="loadAllData()">↻ Refresh Data Dashboard</button>
+    <button class="btn" onclick="refreshDashboardClean()">↻ Refresh Data Dashboard</button>
   </div>
 </header>
 
@@ -432,11 +432,11 @@
 <div id="adminStatusBar" class="admin-bar hidden no-print">
   <div>
     <strong>🛡️ MODE ADMINISTRATOR (?mode=admin)</strong> —
-    <span id="adminSessionDesc">Sesi Admin terkunci. Silakan masukkan PIN Administrator untuk membuka Panel Approval, Restore Trash &amp; Backup.</span>
+    <span id="adminSessionDesc">Sesi Admin terkunci. Silakan masukkan PIN Administrator untuk membuka Panel Approval, Restore Trash, Password Satker, Log Perubahan &amp; Backup.</span>
   </div>
   <div class="controls">
     <button id="btnAdminUnlock" class="btn btn-purple" onclick="bukaModalAdminLogin()">🔑 Masukkan PIN Admin</button>
-    <button id="btnAdminSync" class="btn hidden" onclick="loadAdminPanelData()">↻ Muat Ulang Antrean &amp; Trash</button>
+    <button id="btnAdminSync" class="btn hidden" onclick="loadAdminPanelData()">↻ Muat Ulang Panel Admin</button>
     <button id="btnAdminLogout" class="btn btn-danger hidden" onclick="logoutAdmin()">🔒 Kunci Sesi Admin</button>
   </div>
 </div>
@@ -492,7 +492,7 @@
     <button class="tab-btn" id="btnTab2" onclick="showTab('tab2')">2. Monev Satuan Kerja</button>
     <button class="tab-btn" id="btnTab3" onclick="showTab('tab3')">3. Rekapan &amp; Cetak PDF / Excel</button>
     <button class="tab-btn tab-admin hidden" id="btnTab4" onclick="showTab('tab4')">
-      4. 🛡️ Panel Admin (Approval &amp; Restore <span id="badgeAdminCount">0</span>)
+      4. 🛡️ Panel Admin <span id="badgeAdminCount"></span>
     </button>
   </div>
 
@@ -502,9 +502,12 @@
       <div class="card-top">
         <div>
           <h2>Daftar Satuan Kerja Asal (Eselon II)</h2>
-          <p>Klik nama Satuan Kerja Asal untuk membuka daftar pegawai penugasannya, mengusulkan pegawai baru, dan mengunggah/menghapus berkas perpanjangan.</p>
+          <p>Klik nama Satuan Kerja Asal untuk membuka sesi operator (dilindungi kata sandi resmi masing-masing satker).</p>
         </div>
-        <input type="text" id="searchSatkerTab1" placeholder="Cari Satuan Kerja Asal..." oninput="renderSatkerListTab1()" />
+        <div class="controls">
+          <input type="text" id="searchSatkerTab1" placeholder="Cari Satuan Kerja Asal..." oninput="renderSatkerListTab1()" style="min-width:240px;" />
+          <button class="btn" onclick="resetSatkerListTab1()" title="Reset pencarian daftar satker">↻ Reset</button>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -529,10 +532,11 @@
           <p id="detailSatkerSubtitle">Daftar pegawai penugasan, jabatan asal, jabatan penugasan, dan status konfirmasi.</p>
         </div>
         <div class="controls">
-          <button class="btn" onclick="kembaliKeDaftarSatker()">← Kembali ke Satuan Kerja Asal</button>
+          <button class="btn" onclick="kembaliKeDaftarSatker()">← Kembali &amp; Kunci Sesi</button>
+          <button class="btn" onclick="bukaModalGantiPassword(false)">🔑 Ganti Password</button>
           <button class="btn btn-primary" onclick="bukaModalTambah()">➕ Usulkan Pegawai Baru</button>
           <button class="btn btn-primary" onclick="bukaModalUpload()">📤 Upload Berkas Satuan Kerja Asal</button>
-          <button class="btn btn-success" id="btnSimpanKonfirmasi" onclick="simpanKonfirmasiSatker()">💾 Simpan Perubahan (<span id="dirtyCounter">0</span>)</button>
+          <button class="btn btn-success" id="btnSimpanKonfirmasi" onclick="bukaModalKonfirmasiSimpan()">💾 Simpan Perubahan (<span id="dirtyCounter">0</span>)</button>
         </div>
       </div>
 
@@ -546,6 +550,7 @@
           <option value="🟢 Diperpanjang">🟢 Diperpanjang</option>
           <option value="🔴 Tidak Diperpanjang">🔴 Tidak Diperpanjang</option>
         </select>
+        <button class="btn" onclick="resetDetailSatkerTab1()" title="Reset pencarian, filter status & perubahan belum disimpan">↻ Reset</button>
       </div>
 
       <div class="table-wrap">
@@ -714,11 +719,11 @@
     </div>
   </section>
 
-  <!-- TAB 4: PANEL ADMIN (APPROVAL, RESTORE TRASH & BACKUP) -->
+  <!-- TAB 4: PANEL ADMIN -->
   <section id="tab4" class="card hidden">
     <div class="card-top">
       <div>
-        <h2>🛡️ Panel Administrator — Validasi Usulan Pegawai, Restore Trash &amp; Backup</h2>
+        <h2>🛡️ Panel Administrator — Password Satker, Log Perubahan, Approval &amp; Restore</h2>
         <p>Mengelola mode aktif: <strong id="adminModeLabel">PENUGASAN ASN REGULER</strong>. Gunakan tombol switcher Reguler / Optimalisasi di atas untuk berpindah database.</p>
       </div>
       <div class="controls">
@@ -728,11 +733,62 @@
       </div>
     </div>
 
-    <!-- BAGIAN 1: ANTREAN PERSETUJUAN TAMBAH PEGAWAI -->
+    <!-- BAGIAN 1: MANAJEMEN PASSWORD SATKER ASAL -->
     <div class="admin-section">
       <div class="card-top">
         <div>
-          <h2 style="color:var(--purple);">1. Antrean Persetujuan Penambahan Pegawai Baru (<span id="pendingCountLabel">0</span>)</h2>
+          <h2 style="color:var(--purple);">1. Manajemen Password Satuan Kerja Asal (<span id="authCountLabel">0</span>)</h2>
+          <p>Pantau status kata sandi setiap satker dan reset ke password awal jika operator lupa password.</p>
+        </div>
+        <input type="text" id="searchAuthAdmin" placeholder="Cari Satuan Kerja Asal..." oninput="renderAdminTables()" style="min-width:250px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Satuan Kerja Asal</th>
+              <th>Status Password</th>
+              <th>Terakhir Diperbarui</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminAuthTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BAGIAN 2: LOG RIWAYAT PERUBAHAN STATUS (KRONOLOGIS) -->
+    <div class="admin-section">
+      <div class="card-top">
+        <div>
+          <h2 style="color:var(--accent);">2. Log Riwayat Perubahan Status &amp; Catatan (<span id="logCountLabel">0</span>)</h2>
+          <p>Seluruh riwayat perubahan tersimpan kronologis dari awal hingga terakhir di sheet <code>Log_Perubahan</code>.</p>
+        </div>
+        <input type="text" id="searchLogAdmin" placeholder="Cari nama pegawai, satker, atau petugas..." oninput="renderAdminTables()" style="min-width:290px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu Ubah</th>
+              <th>Satker Asal</th>
+              <th>Nama Pegawai &amp; NIP</th>
+              <th>Status Lama → Baru</th>
+              <th>Catatan Lama → Baru</th>
+              <th>Petugas</th>
+            </tr>
+          </thead>
+          <tbody id="adminLogTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BAGIAN 3: ANTREAN PERSETUJUAN TAMBAH PEGAWAI -->
+    <div class="admin-section">
+      <div class="card-top">
+        <div>
+          <h2 style="color:var(--purple);">3. Antrean Persetujuan Penambahan Pegawai Baru (<span id="pendingCountLabel">0</span>)</h2>
           <p>Usulan penambahan pegawai dari user tidak langsung muncul di daftar aktif sebelum dicentang dan disetujui oleh Admin.</p>
         </div>
         <div class="controls">
@@ -763,11 +819,11 @@
       </div>
     </div>
 
-    <!-- BAGIAN 2: KOTAK SAMPAH (TRASH_DATA) & RESTORE -->
+    <!-- BAGIAN 4: KOTAK SAMPAH (TRASH_DATA) & RESTORE -->
     <div class="admin-section">
       <div class="card-top">
         <div>
-          <h2 style="color:var(--red);">2. Riwayat Penghapusan &amp; Pemulihan Data / Berkas (<span id="trashCountLabel">0</span>)</h2>
+          <h2 style="color:var(--red);">4. Riwayat Penghapusan &amp; Pemulihan Data / Berkas (<span id="trashCountLabel">0</span>)</h2>
           <p>Semua data pegawai atau berkas upload yang dihapus user tersimpan aman di sini beserta nama petugas penghapus dan alasannya.</p>
         </div>
         <input type="text" id="searchTrashAdmin" placeholder="Cari nama pegawai, file, atau petugas penghapus..." oninput="renderAdminTables()" style="min-width:290px;" />
@@ -791,6 +847,75 @@
       </div>
     </div>
   </section>
+</div>
+
+<!-- MODAL LOGIN PASSWORD SATKER -->
+<div id="satkerLoginModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:420px;">
+    <h3>🔒 Login Operator Satuan Kerja Asal</h3>
+    <p class="muted">Masukkan password resmi untuk mengakses &amp; mengonfirmasi data penugasan khusus satker berikut:</p>
+    <div style="background:#f1f5f9; border:1px solid var(--border); padding:8px 12px; border-radius:6px; font-weight:700; margin:10px 0;" id="loginSatkerNameLabel"></div>
+    <div class="modal-field">
+      <label for="satkerPasswordInput">Password Satker *</label>
+      <input type="password" id="satkerPasswordInput" placeholder="Masukkan password satker..." onkeydown="if(event.key==='Enter') submitSatkerLogin()" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="tutupModalSatkerLogin()">Batal</button>
+      <button class="btn btn-primary" id="btnSubmitSatkerLogin" onclick="submitSatkerLogin()">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GANTI / WAJIB GANTI PASSWORD SATKER -->
+<div id="changePwdModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:440px;">
+    <h3 id="changePwdTitle">🔑 Ganti Password Satuan Kerja Asal</h3>
+    <p class="muted" id="changePwdDesc">Demi keamanan data, silakan buat password baru Anda sendiri (minimal 6 karakter/digit).</p>
+    <div class="modal-field" id="wrapOldPwd">
+      <label for="oldPwdInput">Password Lama *</label>
+      <input type="password" id="oldPwdInput" placeholder="Masukkan password saat ini..." />
+    </div>
+    <div class="modal-field">
+      <label for="newPwdInput">Password Baru (Minimal 6 karakter/digit) *</label>
+      <input type="password" id="newPwdInput" placeholder="Buat password baru..." />
+    </div>
+    <div class="modal-field">
+      <label for="confirmNewPwdInput">Konfirmasi Password Baru *</label>
+      <input type="password" id="confirmNewPwdInput" placeholder="Ulangi password baru..." onkeydown="if(event.key==='Enter') submitChangeSatkerPassword()" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="btnCancelChangePwd" onclick="tutupModalChangePwd()">Batal</button>
+      <button class="btn btn-success" id="btnSubmitChangePwd" onclick="submitChangeSatkerPassword()">Simpan Password Baru</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI SIMPAN PERUBAHAN -->
+<div id="confirmSaveModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:680px;">
+    <h3 id="confirmSaveTitle">⚠️ Konfirmasi Simpan Perubahan</h3>
+    <p class="muted">Mohon periksa kembali ringkasan perubahan berikut sebelum disimpan ke Google Spreadsheet:</p>
+    <div class="table-wrap" style="margin-top:10px; max-height:280px; overflow-y:auto; border:1px solid var(--border); border-radius:6px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Pegawai</th>
+            <th>Status Lama → Baru</th>
+            <th>Catatan Terbaru</th>
+            <th>Petugas</th>
+          </tr>
+        </thead>
+        <tbody id="confirmSaveSummaryTbody"></tbody>
+      </table>
+    </div>
+    <div class="info-notice">
+      Apakah data perubahan status/catatan di atas sudah benar dan siap disimpan? Seluruh perubahan akan dicatat ke riwayat audit (<code>Log_Perubahan</code>).
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="tutupModalKonfirmasiSimpan()">Periksa Kembali</button>
+      <button class="btn btn-success" id="btnFinalSimpan" onclick="eksekusiSimpanKonfirmasi()">✅ Ya, Data Sudah Benar &amp; Simpan</button>
+    </div>
+  </div>
 </div>
 
 <!-- MODAL UPLOAD BERKAS -->
@@ -850,7 +975,7 @@
       </div>
       <div class="modal-field">
         <label>Satuan Kerja Asal (Eselon II)</label>
-        <input type="text" id="editSatkerAsal" />
+        <input type="text" id="editSatkerAsal" readonly style="background:#f1f5f9;" />
       </div>
     </div>
     <div class="modal-grid">
@@ -908,7 +1033,7 @@
   </div>
 </div>
 
-<!-- MODAL KONFIRMASI HAPUS (WAJIB NAMA PETUGAS) -->
+<!-- MODAL KONFIRMASI HAPUS -->
 <div id="deleteModal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:460px;">
     <h3 id="deleteModalTitle">⚠️ Konfirmasi Penghapusan</h3>
@@ -935,7 +1060,7 @@
 <div id="adminLoginModal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:380px;">
     <h3>🔑 Verifikasi Akses Administrator</h3>
-    <p class="muted">Masukkan PIN Administrator untuk mengakses panel persetujuan pegawai baru, pemulihan data terhapus, dan backup.</p>
+    <p class="muted">Masukkan PIN Administrator untuk mengakses panel persetujuan pegawai baru, pemulihan data terhapus, manajemen password satker, log perubahan, dan backup.</p>
     <div class="modal-field">
       <label for="adminPinInput">PIN Administrator *</label>
       <input type="password" id="adminPinInput" placeholder="Masukkan PIN..." onkeydown="if(event.key==='Enter') submitAdminLogin()" />
@@ -950,33 +1075,43 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // TEMPELKAN URL WEB APP (/exec) APPS SCRIPT ANDA DI SINI:
+  // URL WEB APP (/exec) APPS SCRIPT ANDA:
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwBnCghcNS-zcfUkP0CLiFbr_7QigNunOHAQdcmASs2f_07G5gkyFYZAk0kZxogUC-y/exec";
 
   const STORE = {
-    reguler: { records: [], uploads: {}, dirtyIds: new Set(), pending: [], trash: [] },
-    optimalisasi: { records: [], uploads: {}, dirtyIds: new Set(), pending: [], trash: [] }
+    reguler: { records: [], originalRecords: {}, uploads: {}, dirtyIds: new Set(), pending: [], trash: [], logs: [], authList: [] },
+    optimalisasi: { records: [], originalRecords: {}, uploads: {}, dirtyIds: new Set(), pending: [], trash: [], logs: [], authList: [] }
   };
 
   let currentMode = "reguler";
   let selectedSatkerTab1 = null;
+  let pendingLoginSatker = null;
+  let satkerPasswordSession = "";
+  let forceChangePwdMode = false;
   let selectedMonevSatker = null;
 
-  // State konfirmasi hapus (type: 'record' | 'upload')
   let deleteContext = { type: null, id: null, satkerAsal: null };
 
-  // State mode=admin
   const isAdminUrl = new URLSearchParams(window.location.search).get("mode") === "admin";
   let adminPinSession = "";
 
   function activeData() { return STORE[currentMode].records; }
   function activeUploads() { return STORE[currentMode].uploads; }
   function activeDirty() { return STORE[currentMode].dirtyIds; }
+  function activeOriginalMap() { return STORE[currentMode].originalRecords; }
 
   function initAdminModeUi() {
     if (!isAdminUrl) return;
     document.getElementById("adminStatusBar").classList.remove("hidden");
     document.getElementById("btnHeaderAdmin").classList.remove("hidden");
+  }
+
+  function snapshotOriginalMap(records) {
+    const map = {};
+    records.forEach(r => {
+      map[r.id] = { status: r.status, catatan: r.catatan, petugas: r.petugas };
+    });
+    return map;
   }
 
   async function loadAllData() {
@@ -990,10 +1125,12 @@
       if (!json.ok) throw new Error(json.error || "Gagal memuat data.");
 
       STORE.reguler.records = json.reguler.records || [];
+      STORE.reguler.originalRecords = snapshotOriginalMap(STORE.reguler.records);
       STORE.reguler.uploads = json.reguler.uploads || {};
       STORE.reguler.dirtyIds.clear();
 
       STORE.optimalisasi.records = json.optimalisasi.records || [];
+      STORE.optimalisasi.originalRecords = snapshotOriginalMap(STORE.optimalisasi.records);
       STORE.optimalisasi.uploads = json.optimalisasi.uploads || {};
       STORE.optimalisasi.dirtyIds.clear();
 
@@ -1015,10 +1152,33 @@
     }
   }
 
+  // Tombol Refresh Data Dashboard -> Tarik data terbaru + kembali ke tampilan clean default
+  async function refreshDashboardClean() {
+    selectedSatkerTab1 = null;
+    satkerPasswordSession = "";
+    selectedMonevSatker = null;
+    clearSummaryBoxActive();
+
+    document.getElementById("searchSatkerTab1").value = "";
+    document.getElementById("searchPegawai").value = "";
+    document.getElementById("filterStatusSatker").value = "";
+    document.getElementById("filterStatusMonev").value = "";
+    document.getElementById("filterUploadMonev").value = "";
+    document.getElementById("searchMonev").value = "";
+    document.getElementById("modeCetakRekap").value = "all";
+    document.getElementById("filterStatusRekap").value = "";
+
+    document.getElementById("satkerDetailView").classList.add("hidden");
+    document.getElementById("satkerListView").classList.remove("hidden");
+    showTab("tab1");
+    await loadAllData();
+  }
+
   function switchPenugasanMode(mode) {
     if (currentMode === mode) return;
     currentMode = mode;
     selectedSatkerTab1 = null;
+    satkerPasswordSession = "";
     selectedMonevSatker = null;
     clearSummaryBoxActive();
 
@@ -1077,7 +1237,6 @@
     document.getElementById("sumUpload").textContent = `${uploadedCount} / ${satkers.length}`;
   }
 
-  // ==================== KLIK KOTAK RINGKASAN DASHBOARD ====================
   function clearSummaryBoxActive() {
     ["boxAll", "boxExt", "boxNoExt", "boxPend", "boxUpload"].forEach(id => {
       document.getElementById(id).classList.remove("box-active");
@@ -1131,7 +1290,13 @@
     }
   }
 
-  // ==================== TAB 1 ====================
+  // ==================== TAB 1: LOGIN & DETAIL SATKER ====================
+  function resetSatkerListTab1() {
+    document.getElementById("searchSatkerTab1").value = "";
+    renderSatkerListTab1();
+    showToast("↻ Pencarian Satuan Kerja Asal direset");
+  }
+
   function renderSatkerListTab1() {
     const q = (document.getElementById("searchSatkerTab1").value || "").toLowerCase();
     const list = activeData();
@@ -1163,9 +1328,133 @@
         <td>${done} / ${items.length} terkonfirmasi</td>
         <td>${badgeHtml}</td>
       `;
-      tr.querySelector(".satker-link").addEventListener("click", () => bukaDetailSatker(satker));
+      tr.querySelector(".satker-link").addEventListener("click", () => bukaModalSatkerLogin(satker));
       tbody.appendChild(tr);
     });
+  }
+
+  function bukaModalSatkerLogin(satker) {
+    pendingLoginSatker = satker;
+    document.getElementById("loginSatkerNameLabel").textContent = `${satker} (${currentMode.toUpperCase()})`;
+    document.getElementById("satkerPasswordInput").value = "";
+    document.getElementById("satkerLoginModal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("satkerPasswordInput").focus(), 50);
+  }
+
+  function tutupModalSatkerLogin() {
+    pendingLoginSatker = null;
+    document.getElementById("satkerLoginModal").classList.add("hidden");
+  }
+
+  async function submitSatkerLogin() {
+    const pwd = document.getElementById("satkerPasswordInput").value.trim();
+    if (!pwd) {
+      showToast("⚠️ Password satker wajib diisi");
+      return;
+    }
+    const btn = document.getElementById("btnSubmitSatkerLogin");
+    btn.disabled = true;
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "verifySatkerAuth",
+          mode: currentMode,
+          satkerAsal: pendingLoginSatker,
+          satkerPassword: pwd
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Password satker salah.");
+
+      const targetSatker = pendingLoginSatker;
+      satkerPasswordSession = pwd;
+      tutupModalSatkerLogin();
+      bukaDetailSatker(targetSatker);
+
+      if (json.isDefault) {
+        bukaModalGantiPassword(true);
+      } else {
+        showToast(`🔓 Berhasil masuk sebagai operator ${targetSatker}`);
+      }
+    } catch (err) {
+      showToast("❌ " + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function bukaModalGantiPassword(isForced) {
+    forceChangePwdMode = !!isForced;
+    document.getElementById("oldPwdInput").value = isForced ? satkerPasswordSession : "";
+    document.getElementById("newPwdInput").value = "";
+    document.getElementById("confirmNewPwdInput").value = "";
+
+    document.getElementById("wrapOldPwd").classList.toggle("hidden", isForced);
+    document.getElementById("btnCancelChangePwd").classList.toggle("hidden", isForced);
+    document.getElementById("changePwdTitle").textContent = isForced
+      ? "🛡️ Wajib Ganti Password Awal"
+      : "🔑 Ganti Password Satuan Kerja Asal";
+    document.getElementById("changePwdDesc").textContent = isForced
+      ? "Anda masih menggunakan password awal. Demi keamanan, silakan buat password baru (minimal 6 karakter/digit) sebelum mengelola data."
+      : "Masukkan password lama dan buat password baru minimal 6 karakter/digit.";
+
+    document.getElementById("changePwdModal").classList.remove("hidden");
+    setTimeout(() => {
+      document.getElementById(isForced ? "newPwdInput" : "oldPwdInput").focus();
+    }, 50);
+  }
+
+  function tutupModalChangePwd() {
+    if (forceChangePwdMode) return;
+    document.getElementById("changePwdModal").classList.add("hidden");
+  }
+
+  async function submitChangeSatkerPassword() {
+    const oldPwd = forceChangePwdMode
+      ? satkerPasswordSession
+      : document.getElementById("oldPwdInput").value.trim();
+    const newPwd = document.getElementById("newPwdInput").value.trim();
+    const confirmPwd = document.getElementById("confirmNewPwdInput").value.trim();
+
+    if (!oldPwd) {
+      showToast("⚠️ Password lama wajib diisi");
+      return;
+    }
+    if (newPwd.length < 6) {
+      showToast("⚠️ Password baru minimal 6 karakter/digit");
+      return;
+    }
+    if (newPwd !== confirmPwd) {
+      showToast("⚠️ Konfirmasi password baru tidak cocok");
+      return;
+    }
+
+    const btn = document.getElementById("btnSubmitChangePwd");
+    btn.disabled = true;
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "changeSatkerPassword",
+          mode: currentMode,
+          satkerAsal: selectedSatkerTab1,
+          oldPassword: oldPwd,
+          newPassword: newPwd
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal mengganti password.");
+
+      satkerPasswordSession = newPwd;
+      forceChangePwdMode = false;
+      document.getElementById("changePwdModal").classList.add("hidden");
+      showToast("✅ Password satker berhasil diperbarui");
+    } catch (err) {
+      showToast("❌ " + err.message);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   function bukaDetailSatker(satker) {
@@ -1173,6 +1462,8 @@
     document.getElementById("satkerListView").classList.add("hidden");
     document.getElementById("satkerDetailView").classList.remove("hidden");
     document.getElementById("detailSatkerTitle").textContent = satker;
+    document.getElementById("searchPegawai").value = "";
+    document.getElementById("filterStatusSatker").value = "";
     updateUploadBanner();
     updateDirtyCounter();
     renderPegawaiSatker();
@@ -1180,9 +1471,34 @@
 
   function kembaliKeDaftarSatker() {
     selectedSatkerTab1 = null;
+    satkerPasswordSession = "";
     document.getElementById("satkerDetailView").classList.add("hidden");
     document.getElementById("satkerListView").classList.remove("hidden");
     renderSatkerListTab1();
+  }
+
+  function resetDetailSatkerTab1() {
+    document.getElementById("searchPegawai").value = "";
+    document.getElementById("filterStatusSatker").value = "";
+
+    const dirty = activeDirty();
+    if (dirty.size > 0) {
+      const orig = activeOriginalMap();
+      activeData().forEach(p => {
+        if (dirty.has(p.id) && orig[p.id]) {
+          p.status = orig[p.id].status;
+          p.catatan = orig[p.id].catatan;
+          p.petugas = orig[p.id].petugas;
+        }
+      });
+      dirty.clear();
+      updateDirtyCounter();
+      updateSummary();
+      showToast("↻ Filter & perubahan belum disimpan telah direset");
+    } else {
+      showToast("↻ Filter pencarian & status direset");
+    }
+    renderPegawaiSatker();
   }
 
   function updateUploadBanner() {
@@ -1287,14 +1603,46 @@
     document.getElementById("dirtyCounter").textContent = activeDirty().size;
   }
 
-  async function simpanKonfirmasiSatker() {
+  // ==================== MODAL KONFIRMASI SEBELUM SIMPAN ====================
+  function bukaModalKonfirmasiSimpan() {
     const dirty = activeDirty();
     if (dirty.size === 0) {
-      showToast("ℹ️ Tidak ada perubahan status untuk disimpan");
+      showToast("ℹ️ Tidak ada perubahan status/catatan untuk disimpan");
       return;
     }
 
-    const btn = document.getElementById("btnSimpanKonfirmasi");
+    const changedItems = activeData().filter(p => dirty.has(p.id));
+    const orig = activeOriginalMap();
+    const titleEl = document.getElementById("confirmSaveTitle");
+
+    titleEl.textContent = changedItems.length === 1
+      ? `⚠️ Apakah perubahan data a.n. ${changedItems[0].nama} sudah benar?`
+      : `⚠️ Konfirmasi Simpan (${changedItems.length} Pegawai)`;
+
+    const tbody = document.getElementById("confirmSaveSummaryTbody");
+    tbody.innerHTML = "";
+    changedItems.forEach(p => {
+      const oldSt = orig[p.id] ? orig[p.id].status : "-";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(p.nama)}</strong><br/><span class="muted">${escapeHtml(p.nip)}</span></td>
+        <td><span class="muted">${escapeHtml(oldSt)}</span><br/>→ <strong>${escapeHtml(p.status)}</strong></td>
+        <td>${escapeHtml(p.catatan || "-")}</td>
+        <td>${escapeHtml(p.petugas || "-")}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById("confirmSaveModal").classList.remove("hidden");
+  }
+
+  function tutupModalKonfirmasiSimpan() {
+    document.getElementById("confirmSaveModal").classList.add("hidden");
+  }
+
+  async function eksekusiSimpanKonfirmasi() {
+    const dirty = activeDirty();
+    const btn = document.getElementById("btnFinalSimpan");
     btn.disabled = true;
     try {
       const updates = activeData()
@@ -1306,16 +1654,24 @@
         body: JSON.stringify({
           action: "saveConfirmations",
           mode: currentMode,
+          satkerAsal: selectedSatkerTab1,
+          satkerPassword: satkerPasswordSession,
           updates: updates
         })
       });
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || "Gagal menyimpan.");
 
+      const orig = activeOriginalMap();
+      updates.forEach(u => {
+        orig[u.id] = { status: u.status, catatan: u.catatan, petugas: u.petugas };
+      });
       dirty.clear();
       updateDirtyCounter();
       renderPegawaiSatker();
-      showToast(`✅ ${json.updatedCount} data berhasil disimpan ke Spreadsheet (${currentMode.toUpperCase()})`);
+      tutupModalKonfirmasiSimpan();
+      if (adminPinSession) await loadAdminPanelData(true);
+      showToast(`✅ ${json.updatedCount} data berhasil disimpan & tercatat di Log Perubahan`);
     } catch (err) {
       showToast("❌ Gagal menyimpan: " + err.message);
     } finally {
@@ -1362,6 +1718,7 @@
             action: "uploadBerkas",
             mode: currentMode,
             satkerAsal: selectedSatkerTab1,
+            satkerPassword: satkerPasswordSession,
             fileName: file.name,
             mimeType: file.type,
             base64Data: base64Data,
@@ -1488,7 +1845,7 @@
       nip: nipVal,
       nama: namaVal,
       pangkat: document.getElementById("editPangkat").value.trim() || "-",
-      satkerAsal: document.getElementById("editSatkerAsal").value.trim() || selectedSatkerTab1,
+      satkerAsal: selectedSatkerTab1,
       jabatanAsal: document.getElementById("editJabatanAsal").value.trim() || "-",
       jabatanPenugasan: document.getElementById("editJabatanPenugasan").value.trim() || "-",
       unitPenugasan: document.getElementById("editUnitPenugasan").value.trim() || "-",
@@ -1508,6 +1865,8 @@
         body: JSON.stringify({
           action: isNew ? "addRecord" : "updateRecord",
           mode: currentMode,
+          satkerAsal: selectedSatkerTab1,
+          satkerPassword: satkerPasswordSession,
           record: payloadRecord,
           submittedBy: petugasVal
         })
@@ -1517,17 +1876,23 @@
 
       if (isNew) {
         tutupModalEdit();
-        alert(`Usulan penambahan pegawai "${namaVal}" berhasil dikirim!\n\nData telah dicatat atas nama petugas "${petugasVal}" dan menunggu persetujuan (centang validasi) Administrator sebelum tampil di daftar aktif.`);
+        alert(`Usulan penambahan pegawai "${namaVal}" berhasil dikirim!\n\nData telah dicatat atas nama petugas "${petugasVal}" dan menunggu persetujuan Administrator sebelum tampil di daftar aktif.`);
         if (adminPinSession) await loadAdminPanelData(true);
         showToast("📨 Usulan pegawai dikirim ke antrean persetujuan Admin");
       } else {
         const p = activeData().find(x => x.id === Number(rawId));
         if (p) Object.assign(p, payloadRecord);
+        activeOriginalMap()[Number(rawId)] = {
+          status: payloadRecord.status,
+          catatan: payloadRecord.catatan,
+          petugas: payloadRecord.petugas
+        };
         activeDirty().delete(Number(rawId));
         updateDirtyCounter();
         updateSummary();
         renderPegawaiSatker();
         tutupModalEdit();
+        if (adminPinSession) await loadAdminPanelData(true);
         showToast("✅ Data pegawai berhasil diperbarui");
       }
     } catch (err) {
@@ -1537,7 +1902,7 @@
     }
   }
 
-  // ==================== KONFIRMASI HAPUS (WAJIB NAMA PETUGAS) ====================
+  // ==================== KONFIRMASI HAPUS ====================
   function bukaModalDeletePegawai(id) {
     const p = activeData().find(x => x.id === id);
     if (!p) return;
@@ -1596,6 +1961,8 @@
           body: JSON.stringify({
             action: "deleteRecord",
             mode: currentMode,
+            satkerAsal: selectedSatkerTab1,
+            satkerPassword: satkerPasswordSession,
             id: targetId,
             deletedBy: deletedBy,
             deleteReason: deleteReason
@@ -1622,6 +1989,7 @@
             action: "deleteUpload",
             mode: currentMode,
             satkerAsal: targetSatker,
+            satkerPassword: satkerPasswordSession,
             deletedBy: deletedBy,
             deleteReason: deleteReason
           })
@@ -1886,17 +2254,9 @@
     ]];
 
     const body = rows.map((p, idx) => [
-      idx + 1,
-      p.kategori,
-      p.nama,
-      String(p.nip || "-"),
-      p.pangkat,
-      p.satkerAsal,
-      p.jabatanAsal,
-      p.jabatanPenugasan,
-      p.unitPenugasan,
-      p.noSk,
-      `${p.tmtMulai} - ${p.tmtAkhir}`
+      idx + 1, p.kategori, p.nama, String(p.nip || "-"), p.pangkat,
+      p.satkerAsal, p.jabatanAsal, p.jabatanPenugasan, p.unitPenugasan,
+      p.noSk, `${p.tmtMulai} - ${p.tmtAkhir}`
     ]);
 
     doc.autoTable({
@@ -1906,33 +2266,19 @@
       margin: { left: 10, right: 10, top: 12, bottom: 12 },
       theme: "grid",
       styles: {
-        font: "helvetica",
-        fontSize: 7.2,
-        cellPadding: 1.8,
-        textColor: [0, 0, 0],
-        lineColor: [51, 65, 85],
-        lineWidth: 0.2,
-        overflow: "linebreak",
-        valign: "top"
+        font: "helvetica", fontSize: 7.2, cellPadding: 1.8,
+        textColor: [0, 0, 0], lineColor: [51, 65, 85], lineWidth: 0.2,
+        overflow: "linebreak", valign: "top"
       },
       headStyles: {
-        fillColor: [226, 232, 240],
-        textColor: [15, 23, 42],
-        fontStyle: "bold",
-        valign: "middle"
+        fillColor: [226, 232, 240], textColor: [15, 23, 42],
+        fontStyle: "bold", valign: "middle"
       },
       columnStyles: {
-        0: { cellWidth: 8, halign: "center" },
-        1: { cellWidth: 14 },
-        2: { cellWidth: 30 },
-        3: { cellWidth: 27 },
-        4: { cellWidth: 22 },
-        5: { cellWidth: 34 },
-        6: { cellWidth: 28 },
-        7: { cellWidth: 28 },
-        8: { cellWidth: 34 },
-        9: { cellWidth: 26 },
-        10: { cellWidth: 26 }
+        0: { cellWidth: 8, halign: "center" }, 1: { cellWidth: 14 }, 2: { cellWidth: 30 },
+        3: { cellWidth: 27 }, 4: { cellWidth: 22 }, 5: { cellWidth: 34 },
+        6: { cellWidth: 28 }, 7: { cellWidth: 28 }, 8: { cellWidth: 34 },
+        9: { cellWidth: 26 }, 10: { cellWidth: 26 }
       }
     });
 
@@ -1949,11 +2295,7 @@
     const stVal = document.getElementById("filterStatusRekap").value;
     const groupField = scopeMode === "penugasan" ? "unitPenugasan" : "satkerAsal";
 
-    const filtered = activeData().filter(p => {
-      if (stVal && p.status !== stVal) return false;
-      return true;
-    });
-
+    const filtered = activeData().filter(p => !stVal || p.status === stVal);
     if (filtered.length === 0) {
       showToast("⚠️ Tidak ada data pegawai sesuai filter status saat ini");
       return;
@@ -2000,12 +2342,9 @@
           dupIdx++;
         }
         usedNames.add(finalName.toLowerCase());
-
         zip.file(finalName, pdfBlob);
 
-        if (i % 8 === 7) {
-          await new Promise(r => setTimeout(r, 15));
-        }
+        if (i % 8 === 7) await new Promise(r => setTimeout(r, 15));
       }
 
       subEl.textContent = "Mengompresi arsip .zip...";
@@ -2061,19 +2400,9 @@
 
     rows.forEach((p, idx) => {
       wsData.push([
-        idx + 1,
-        p.kategori,
-        p.nama,
-        String(p.nip || "-"),
-        p.pangkat,
-        p.satkerAsal,
-        p.jabatanAsal,
-        p.jabatanPenugasan,
-        p.unitPenugasan,
-        p.noSk,
-        `${p.tmtMulai} - ${p.tmtAkhir}`,
-        p.status,
-        p.catatan
+        idx + 1, p.kategori, p.nama, String(p.nip || "-"), p.pangkat,
+        p.satkerAsal, p.jabatanAsal, p.jabatanPenugasan, p.unitPenugasan,
+        p.noSk, `${p.tmtMulai} - ${p.tmtAkhir}`, p.status, p.catatan
       ]);
     });
 
@@ -2081,11 +2410,10 @@
     const ws = XLSX.utils.aoa_to_sheet(wsData);
 
     ws["!cols"] = [
-      { wch: 5 },  { wch: 10 }, { wch: 28 }, { wch: 21 }, { wch: 18 },
+      { wch: 5 }, { wch: 10 }, { wch: 28 }, { wch: 21 }, { wch: 18 },
       { wch: 34 }, { wch: 28 }, { wch: 28 }, { wch: 34 }, { wch: 24 },
       { wch: 22 }, { wch: 26 }, { wch: 36 }
     ];
-
     ws["!merges"] = [
       { s: { r: 0, c: 0 }, e: { r: 0, c: 12 } },
       { s: { r: 1, c: 0 }, e: { r: 1, c: 12 } }
@@ -2121,7 +2449,7 @@
       await loadAdminPanelData(true);
       tutupModalAdminLogin();
 
-      document.getElementById("adminSessionDesc").textContent = "Sesi Admin AKTIF — Anda dapat menyetujui usulan pegawai baru, memulihkan data terhapus, dan membuat backup.";
+      document.getElementById("adminSessionDesc").textContent = "Sesi Admin AKTIF — Kelola password satker, log perubahan, persetujuan pegawai baru, trash & backup.";
       document.getElementById("btnAdminUnlock").classList.add("hidden");
       document.getElementById("btnHeaderAdmin").classList.add("hidden");
       document.getElementById("btnAdminSync").classList.remove("hidden");
@@ -2140,12 +2468,14 @@
 
   function logoutAdmin() {
     adminPinSession = "";
-    STORE.reguler.pending = [];
-    STORE.reguler.trash = [];
-    STORE.optimalisasi.pending = [];
-    STORE.optimalisasi.trash = [];
+    ["reguler", "optimalisasi"].forEach(m => {
+      STORE[m].pending = [];
+      STORE[m].trash = [];
+      STORE[m].logs = [];
+      STORE[m].authList = [];
+    });
 
-    document.getElementById("adminSessionDesc").textContent = "Sesi Admin terkunci. Silakan masukkan PIN Administrator untuk membuka Panel Approval, Restore Trash & Backup.";
+    document.getElementById("adminSessionDesc").textContent = "Sesi Admin terkunci. Silakan masukkan PIN Administrator untuk membuka Panel Admin.";
     document.getElementById("btnAdminUnlock").classList.remove("hidden");
     document.getElementById("btnHeaderAdmin").classList.remove("hidden");
     document.getElementById("btnAdminSync").classList.add("hidden");
@@ -2169,12 +2499,17 @@
 
     STORE.reguler.pending = json.reguler.pending || [];
     STORE.reguler.trash = json.reguler.trash || [];
+    STORE.reguler.logs = json.reguler.logs || [];
+    STORE.reguler.authList = json.reguler.authList || [];
+
     STORE.optimalisasi.pending = json.optimalisasi.pending || [];
     STORE.optimalisasi.trash = json.optimalisasi.trash || [];
+    STORE.optimalisasi.logs = json.optimalisasi.logs || [];
+    STORE.optimalisasi.authList = json.optimalisasi.authList || [];
 
     updateAdminBadgeCount();
     renderAdminTables();
-    if (!silent) showToast("↻ Data Antrean Approval & Trash Admin diperbarui");
+    if (!silent) showToast("↻ Data Panel Admin diperbarui");
   }
 
   function updateAdminBadgeCount() {
@@ -2187,13 +2522,60 @@
   }
 
   function renderAdminTables() {
+    const authList = STORE[currentMode].authList || [];
+    const logsList = STORE[currentMode].logs || [];
     const pendingList = STORE[currentMode].pending || [];
     const trashList = STORE[currentMode].trash || [];
+
+    const qAuth = (document.getElementById("searchAuthAdmin").value || "").toLowerCase();
+    const qLog = (document.getElementById("searchLogAdmin").value || "").toLowerCase();
     const qTrash = (document.getElementById("searchTrashAdmin").value || "").toLowerCase();
 
+    // 1. Auth List
+    const filteredAuth = authList.filter(a => a.satkerAsal.toLowerCase().includes(qAuth));
+    document.getElementById("authCountLabel").textContent = filteredAuth.length;
+    const authTbody = document.getElementById("adminAuthTbody");
+    authTbody.innerHTML = "";
+    filteredAuth.forEach((a, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td><strong>${escapeHtml(a.satkerAsal)}</strong></td>
+        <td>${a.isDefault ? '<span class="badge badge-warn">Password Awal (Default)</span>' : '<span class="badge badge-ok">Sudah Diganti Satker</span>'}</td>
+        <td><span class="muted">${escapeHtml(a.updatedAt || "-")}</span></td>
+        <td><button class="btn btn-danger" onclick="resetPasswordSatkerAdmin('${escapeAttr(a.satkerAsal)}')">🔄 Reset ke Default</button></td>
+      `;
+      authTbody.appendChild(tr);
+    });
+
+    // 2. Log Perubahan
+    const filteredLogs = logsList.filter(l => {
+      if (!qLog) return true;
+      return `${l.satkerAsal} ${l.nama} ${l.nip} ${l.petugas} ${l.oldStatus} ${l.newStatus}`.toLowerCase().includes(qLog);
+    });
+    document.getElementById("logCountLabel").textContent = filteredLogs.length;
+    const logTbody = document.getElementById("adminLogTbody");
+    logTbody.innerHTML = "";
+    if (filteredLogs.length === 0) {
+      logTbody.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center; padding:14px;">Belum ada riwayat perubahan status/catatan pada mode ini.</td></tr>`;
+    } else {
+      filteredLogs.forEach(l => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="muted">${escapeHtml(l.changedAt)}</span></td>
+          <td>${escapeHtml(l.satkerAsal)}</td>
+          <td><strong>${escapeHtml(l.nama)}</strong><br/><span class="muted">${escapeHtml(l.nip)}</span></td>
+          <td><span class="muted">${escapeHtml(l.oldStatus)}</span><br/>→ <strong>${escapeHtml(l.newStatus)}</strong></td>
+          <td><span class="muted">${escapeHtml(l.oldCatatan || "-")}</span><br/>→ ${escapeHtml(l.newCatatan || "-")}</td>
+          <td><span class="badge badge-purple">${escapeHtml(l.petugas)}</span></td>
+        `;
+        logTbody.appendChild(tr);
+      });
+    }
+
+    // 3. Pending Approval
     document.getElementById("pendingCountLabel").textContent = pendingList.length;
     document.getElementById("chkAllPending").checked = false;
-
     const pTbody = document.getElementById("adminPendingTbody");
     pTbody.innerHTML = "";
     if (pendingList.length === 0) {
@@ -2218,16 +2600,14 @@
       });
     }
 
+    // 4. Trash
     const filteredTrash = trashList.filter(t => {
       if (!qTrash) return true;
-      const hay = `${t.deletedBy} ${t.deleteReason} ${t.nama} ${t.nip} ${t.fileName} ${t.satkerAsal}`.toLowerCase();
-      return hay.includes(qTrash);
+      return `${t.deletedBy} ${t.deleteReason} ${t.nama} ${t.nip} ${t.fileName} ${t.satkerAsal}`.toLowerCase().includes(qTrash);
     });
-
     document.getElementById("trashCountLabel").textContent = filteredTrash.length;
     const tTbody = document.getElementById("adminTrashTbody");
     tTbody.innerHTML = "";
-
     if (filteredTrash.length === 0) {
       tTbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center; padding:14px;">Kotak sampah (Trash_Data) kosong.</td></tr>`;
     } else {
@@ -2252,6 +2632,28 @@
         `;
         tTbody.appendChild(tr);
       });
+    }
+  }
+
+  async function resetPasswordSatkerAdmin(satkerAsal) {
+    if (!confirm(`Reset password satker "${satkerAsal}" kembali ke password awal default? Operator akan diminta mengganti password saat login berikutnya.`)) return;
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "adminResetSatkerPassword",
+          mode: currentMode,
+          pin: adminPinSession,
+          satkerAsal: satkerAsal
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal mereset password.");
+
+      await loadAdminPanelData(true);
+      showToast(`🔄 Password "${satkerAsal}" berhasil direset ke default`);
+    } catch (err) {
+      showToast("❌ " + err.message);
     }
   }
 
@@ -2363,21 +2765,18 @@
       Unit_Penugasan: p.unitPenugasan, No_SK: p.noSk, TMT_Mulai: p.tmtMulai, TMT_Akhir: p.tmtAkhir,
       Status: p.status, Catatan: p.catatan, Petugas: p.petugas
     }));
-    const uploadRows = Object.values(activeUploads());
-    const pendingRows = STORE[currentMode].pending || [];
-    const trashRows = STORE[currentMode].trash || [];
-
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(activeRows), "Master_Data");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(uploadRows), "Uploads");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pendingRows), "Pending_Approval");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trashRows), "Trash_Data");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(Object.values(activeUploads())), "Uploads");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(STORE[currentMode].logs || []), "Log_Perubahan");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(STORE[currentMode].authList || []), "Satker_Auth_Status");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(STORE[currentMode].pending || []), "Pending_Approval");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(STORE[currentMode].trash || []), "Trash_Data");
 
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
     XLSX.writeFile(wb, `FULL_BACKUP_${currentMode.toUpperCase()}_${stamp}.xlsx`);
     showToast("✅ File Full Backup Excel berhasil diunduh");
   }
 
-  // ==================== HELPERS ====================
   function showToast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
