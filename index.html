@@ -1328,7 +1328,15 @@
         <td>${done} / ${items.length} terkonfirmasi</td>
         <td>${badgeHtml}</td>
       `;
-      tr.querySelector(".satker-link").addEventListener("click", () => bukaModalSatkerLogin(satker));
+      tr.querySelector(".satker-link").addEventListener("click", () => {
+        if (adminPinSession) {
+          satkerPasswordSession = "";
+          bukaDetailSatker(satker);
+          showToast(`🛡️ Masuk sebagai Super Admin ke ${satker}`);
+        } else {
+          bukaModalSatkerLogin(satker);
+        }
+      });
       tbody.appendChild(tr);
     });
   }
@@ -1656,6 +1664,7 @@
           mode: currentMode,
           satkerAsal: selectedSatkerTab1,
           satkerPassword: satkerPasswordSession,
+          adminPin: adminPinSession,
           updates: updates
         })
       });
@@ -1719,6 +1728,7 @@
             mode: currentMode,
             satkerAsal: selectedSatkerTab1,
             satkerPassword: satkerPasswordSession,
+            adminPin: adminPinSession,
             fileName: file.name,
             mimeType: file.type,
             base64Data: base64Data,
@@ -1867,6 +1877,7 @@
           mode: currentMode,
           satkerAsal: selectedSatkerTab1,
           satkerPassword: satkerPasswordSession,
+          adminPin: adminPinSession,
           record: payloadRecord,
           submittedBy: petugasVal
         })
@@ -1963,6 +1974,7 @@
             mode: currentMode,
             satkerAsal: selectedSatkerTab1,
             satkerPassword: satkerPasswordSession,
+            adminPin: adminPinSession,
             id: targetId,
             deletedBy: deletedBy,
             deleteReason: deleteReason
@@ -1990,6 +2002,7 @@
             mode: currentMode,
             satkerAsal: targetSatker,
             satkerPassword: satkerPasswordSession,
+            adminPin: adminPinSession,
             deletedBy: deletedBy,
             deleteReason: deleteReason
           })
