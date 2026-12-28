@@ -4,18 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitoring & Konfirmasi Perpanjangan Penugasan ASN 2027</title>
+
+  <!-- Pustaka Excel, PDF, AutoTable & ZIP -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
   <style>
     :root {
-      --navy: #0f172a;
-      --slate: #334155;
-      --muted: #64748b;
       --bg: #f8fafc;
       --card: #ffffff;
       --border: #cbd5e1;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
       --accent: #1d4ed8;
       --green: #15803d;
       --green-bg: #dcfce7;
@@ -31,11 +34,10 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Segoe UI", Arial, sans-serif;
       background: var(--bg);
       color: var(--navy);
-      font-size: 13px;
-      line-height: 1.45;
+      font-size: 13.5px;
     }
 
     header {
@@ -49,7 +51,7 @@
       gap: 12px;
     }
 
-    header h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; }
     header p { margin: 3px 0 0; font-size: 12px; color: #cbd5e1; }
 
     .top-mode-bar {
@@ -66,8 +68,8 @@
     .mode-cards {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
+      gap: 10px;
     }
 
     .mode-pill-btn {
@@ -293,6 +295,16 @@
       background: #fef2f2;
       border: 1px solid #fecaca;
       color: #991b1b;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .ok-notice {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
       padding: 9px 12px;
       border-radius: 6px;
       font-size: 12px;
@@ -534,6 +546,8 @@
         <div class="controls">
           <button class="btn" onclick="kembaliKeDaftarSatker()">← Kembali &amp; Kunci Sesi</button>
           <button class="btn" onclick="bukaModalGantiPassword(false)">🔑 Ganti Password</button>
+          <button class="btn btn-teal" onclick="downloadTemplateImportExcel()">📥 Template Excel</button>
+          <button class="btn btn-dark" onclick="bukaModalImportExcel()">📤 Import Excel</button>
           <button class="btn btn-primary" onclick="bukaModalTambah()">➕ Usulkan Pegawai Baru</button>
           <button class="btn btn-primary" onclick="bukaModalUpload()">📤 Upload Berkas Satuan Kerja Asal</button>
           <button class="btn btn-success" id="btnSimpanKonfirmasi" onclick="bukaModalKonfirmasiSimpan()">💾 Simpan Perubahan (<span id="dirtyCounter">0</span>)</button>
@@ -890,6 +904,65 @@
   </div>
 </div>
 
+<!-- MODAL IMPORT EXCEL MASSAL (ALL-OR-NOTHING) -->
+<div id="importExcelModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:860px;">
+    <h3>📤 Import Hasil Konfirmasi Excel (All-or-Nothing)</h3>
+    <p class="muted" id="importExcelSatkerLabel">Unggah file Template Excel (.xlsx) yang sudah diisi. Pencocokan dikunci menggunakan <strong>NIP / NI PPPK</strong>.</p>
+
+    <div class="modal-field">
+      <label for="fileInputImportExcel">Pilih File Excel (.xlsx / .xls) *</label>
+      <input type="file" id="fileInputImportExcel" accept=".xlsx,.xls" onchange="onImportExcelSelected()" />
+      <div class="muted" style="margin-top:4px;">
+        Aturan: <strong>Gagal 1 = Batal Semua.</strong> Pastikan kolom <code>NIP / NI PPPK</code> identik, <code>Status Konfirmasi</code> berisi <em>Diperpanjang / Tidak Diperpanjang / Pending</em>, dan <code>Nama Petugas</code> terisi.
+      </div>
+    </div>
+
+    <div id="importErrorBox" class="hidden">
+      <div class="warn-notice" id="importErrorSummary"></div>
+      <div class="table-wrap" style="margin-top:8px; max-height:220px; overflow-y:auto; border:1px solid #fecaca; border-radius:6px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Baris Excel</th>
+              <th>NIP / NI PPPK</th>
+              <th>Nama di Excel</th>
+              <th>Penyebab Gagal</th>
+            </tr>
+          </thead>
+          <tbody id="importErrorTbody"></tbody>
+        </table>
+      </div>
+      <div class="info-notice">
+        Jika ada NIP yang memang <strong>pegawai penugasan baru</strong> (belum terdaftar di Master Data), silakan keluarkan dari file Excel ini lalu ajukan melalui tombol <strong>➕ Usulkan Pegawai Baru</strong>.
+      </div>
+    </div>
+
+    <div id="importPreviewBox" class="hidden">
+      <div class="ok-notice" id="importPreviewSummary"></div>
+      <div class="table-wrap" style="margin-top:8px; max-height:260px; overflow-y:auto; border:1px solid var(--border); border-radius:6px;">
+        <table>
+          <thead>
+            <tr>
+              <th>NIP / Nama</th>
+              <th>Status Lama → Baru</th>
+              <th>Unit Penugasan (Jika Berubah)</th>
+              <th>Catatan</th>
+              <th>Petugas</th>
+            </tr>
+          </thead>
+          <tbody id="importPreviewTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" onclick="tutupModalImportExcel()">Batal</button>
+      <button class="btn btn-success" id="btnExecImportExcel" disabled onclick="eksekusiImportExcel()">✅ Simpan Import ke Spreadsheet</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL KONFIRMASI SIMPAN PERUBAHAN -->
 <div id="confirmSaveModal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:680px;">
@@ -1073,7 +1146,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-
 <script>
   // URL WEB APP (/exec) APPS SCRIPT ANDA:
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwBnCghcNS-zcfUkP0CLiFbr_7QigNunOHAQdcmASs2f_07G5gkyFYZAk0kZxogUC-y/exec";
@@ -1089,6 +1161,7 @@
   let satkerPasswordSession = "";
   let forceChangePwdMode = false;
   let selectedMonevSatker = null;
+  let pendingImportItems = [];
 
   let deleteContext = { type: null, id: null, satkerAsal: null };
 
@@ -1152,7 +1225,6 @@
     }
   }
 
-  // Tombol Refresh Data Dashboard -> Tarik data terbaru + kembali ke tampilan clean default
   async function refreshDashboardClean() {
     selectedSatkerTab1 = null;
     satkerPasswordSession = "";
@@ -1609,6 +1681,314 @@
 
   function updateDirtyCounter() {
     document.getElementById("dirtyCounter").textContent = activeDirty().size;
+  }
+
+  // ==================== TEMPLATE & IMPORT EXCEL (ALL-OR-NOTHING) ====================
+  function cleanStatusForTemplate(st) {
+    if (st === "🟢 Diperpanjang") return "Diperpanjang";
+    if (st === "🔴 Tidak Diperpanjang") return "Tidak Diperpanjang";
+    return "Pending";
+  }
+
+  function parseStatusFromExcel(raw) {
+    const s = String(raw || "").toLowerCase().trim();
+    if (!s) return "";
+    if (s === "diperpanjang" || s === "🟢 diperpanjang" || s === "lanjut") return "🟢 Diperpanjang";
+    if (s === "tidak diperpanjang" || s === "🔴 tidak diperpanjang" || s === "tidak lanjut") return "🔴 Tidak Diperpanjang";
+    if (s === "pending" || s === "belum konfirmasi" || s === "pending / belum konfirmasi" || s === "🟡 pending / belum konfirmasi") {
+      return "🟡 Pending / Belum Konfirmasi";
+    }
+    return "";
+  }
+
+  function downloadTemplateImportExcel() {
+    if (typeof XLSX === "undefined") {
+      showToast("❌ Pustaka Excel belum termuat, periksa koneksi internet");
+      return;
+    }
+    if (!selectedSatkerTab1) return;
+
+    const rows = activeData().filter(p => p.satkerAsal === selectedSatkerTab1);
+    if (rows.length === 0) {
+      showToast("⚠️ Tidak ada pegawai aktif pada satker ini");
+      return;
+    }
+
+    const header = [
+      "NIP / NI PPPK",
+      "Nama Lengkap",
+      "Jabatan Asal",
+      "Unit Penugasan",
+      "Status Konfirmasi",
+      "Catatan Konfirmasi",
+      "Nama Petugas"
+    ];
+
+    const aoa = [header];
+    rows.forEach(p => {
+      aoa.push([
+        String(p.nip || "").replace(/^'/, "").trim(),
+        p.nama,
+        p.jabatanAsal,
+        p.unitPenugasan,
+        cleanStatusForTemplate(p.status),
+        p.catatan || "",
+        p.petugas || ""
+      ]);
+    });
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+    for (let r = 1; r <= rows.length; r++) {
+      const cellRef = XLSX.utils.encode_cell({ r: r, c: 0 });
+      if (ws[cellRef]) {
+        ws[cellRef].t = "s";
+        ws[cellRef].z = "@";
+      }
+    }
+
+    ws["!cols"] = [
+      { wch: 22 }, { wch: 30 }, { wch: 30 }, { wch: 34 },
+      { wch: 22 }, { wch: 34 }, { wch: 24 }
+    ];
+
+    XLSX.utils.book_append_sheet(wb, ws, "Template_Import");
+    const safeSatker = selectedSatkerTab1.replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 35);
+    XLSX.writeFile(wb, `Template_Import_${currentMode.toUpperCase()}_${safeSatker}.xlsx`);
+    showToast(`✅ Template Excel (${rows.length} pegawai) berhasil diunduh`);
+  }
+
+  function bukaModalImportExcel() {
+    pendingImportItems = [];
+    document.getElementById("importExcelSatkerLabel").innerHTML =
+      `Satker: <strong>${escapeHtml(selectedSatkerTab1)}</strong> (${currentMode.toUpperCase()}). Pencocokan dikunci berdasarkan <strong>NIP / NI PPPK</strong>.`;
+    document.getElementById("fileInputImportExcel").value = "";
+    document.getElementById("importErrorBox").classList.add("hidden");
+    document.getElementById("importPreviewBox").classList.add("hidden");
+    document.getElementById("btnExecImportExcel").disabled = true;
+    document.getElementById("importExcelModal").classList.remove("hidden");
+  }
+
+  function tutupModalImportExcel() {
+    pendingImportItems = [];
+    document.getElementById("importExcelModal").classList.add("hidden");
+  }
+
+  function onImportExcelSelected() {
+    const fileInput = document.getElementById("fileInputImportExcel");
+    const file = fileInput.files[0];
+    pendingImportItems = [];
+    document.getElementById("importErrorBox").classList.add("hidden");
+    document.getElementById("importPreviewBox").classList.add("hidden");
+    document.getElementById("btnExecImportExcel").disabled = true;
+
+    if (!file) return;
+    if (typeof XLSX === "undefined") {
+      showToast("❌ Pustaka Excel belum termuat");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: "array", raw: false });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+        if (rows.length < 2) {
+          showToast("⚠️ File Excel kosong atau tidak memiliki baris data");
+          return;
+        }
+
+        const headerRow = rows[0].map(h => String(h || "").toLowerCase().trim());
+        const idxNip = headerRow.findIndex(h => h.includes("nip"));
+        const idxNama = headerRow.findIndex(h => h.includes("nama lengkap") || h === "nama");
+        const idxUnit = headerRow.findIndex(h => h.includes("unit penugasan"));
+        const idxStatus = headerRow.findIndex(h => h.includes("status"));
+        const idxCatatan = headerRow.findIndex(h => h.includes("catatan"));
+        const idxPetugas = headerRow.findIndex(h => h.includes("petugas"));
+
+        if (idxNip < 0 || idxStatus < 0 || idxPetugas < 0) {
+          showToast("❌ Header kolom tidak sesuai template! Pastikan ada kolom NIP / NI PPPK, Status Konfirmasi, dan Nama Petugas.");
+          return;
+        }
+
+        const satkerNipMap = {};
+        activeData().filter(p => p.satkerAsal === selectedSatkerTab1).forEach(p => {
+          const clean = String(p.nip || "").replace(/^'/, "").replace(/\s+/g, "");
+          if (clean && clean !== "-") satkerNipMap[clean] = p;
+        });
+
+        const errors = [];
+        const validItems = [];
+        const changedPreview = [];
+        const seenNipRow = {};
+
+        for (let r = 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row || row.every(c => String(c || "").trim() === "")) continue;
+          const excelRowNum = r + 1;
+
+          const rawNip = String(row[idxNip] || "").replace(/^'/, "").trim();
+          const cleanNip = rawNip.replace(/\s+/g, "");
+          const namaExcel = idxNama >= 0 ? String(row[idxNama] || "").trim() : "-";
+          const rawUnit = idxUnit >= 0 ? String(row[idxUnit] || "").trim() : "";
+          const rawStatus = String(row[idxStatus] || "").trim();
+          const rawCatatan = idxCatatan >= 0 ? String(row[idxCatatan] || "").trim() : "";
+          const rawPetugas = String(row[idxPetugas] || "").trim();
+
+          if (!cleanNip || cleanNip === "-") {
+            errors.push({ row: excelRowNum, nip: rawNip || "(Kosong)", nama: namaExcel, reason: "NIP kosong" });
+            continue;
+          }
+          if (seenNipRow[cleanNip]) {
+            errors.push({ row: excelRowNum, nip: cleanNip, nama: namaExcel, reason: `NIP duplikat dengan Baris ${seenNipRow[cleanNip]}` });
+            continue;
+          }
+          seenNipRow[cleanNip] = excelRowNum;
+
+          const existing = satkerNipMap[cleanNip];
+          if (!existing) {
+            errors.push({ row: excelRowNum, nip: cleanNip, nama: namaExcel, reason: "NIP tidak terdaftar pada satker ini (salah ketik / milik satker lain / pegawai baru)" });
+            continue;
+          }
+
+          const normStatus = parseStatusFromExcel(rawStatus);
+          if (!normStatus) {
+            errors.push({ row: excelRowNum, nip: cleanNip, nama: existing.nama, reason: `Status "${rawStatus}" tidak valid (gunakan: Diperpanjang / Tidak Diperpanjang / Pending)` });
+            continue;
+          }
+
+          if (!rawPetugas) {
+            errors.push({ row: excelRowNum, nip: cleanNip, nama: existing.nama, reason: "Nama Petugas wajib diisi" });
+            continue;
+          }
+
+          const unitToSave = rawUnit || existing.unitPenugasan;
+          const itemObj = {
+            nip: cleanNip,
+            nama: existing.nama,
+            oldStatus: existing.status,
+            status: normStatus,
+            oldCatatan: existing.catatan,
+            catatan: rawCatatan,
+            oldUnit: existing.unitPenugasan,
+            unitPenugasan: unitToSave,
+            petugas: rawPetugas
+          };
+          validItems.push(itemObj);
+
+          if (
+            itemObj.oldStatus !== itemObj.status ||
+            itemObj.oldCatatan !== itemObj.catatan ||
+            itemObj.oldUnit !== itemObj.unitPenugasan
+          ) {
+            changedPreview.push(itemObj);
+          }
+        }
+
+        if (errors.length > 0) {
+          document.getElementById("importErrorSummary").innerHTML =
+            `❌ <strong>Import Dibatalkan (All-or-Nothing):</strong> Ditemukan <strong>${errors.length} baris bermasalah</strong>. Tidak ada data yang disimpan sampai seluruh baris valid.`;
+          const errTbody = document.getElementById("importErrorTbody");
+          errTbody.innerHTML = "";
+          errors.forEach(err => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><strong>Baris ${err.row}</strong></td>
+              <td>${escapeHtml(err.nip)}</td>
+              <td>${escapeHtml(err.nama)}</td>
+              <td style="color:var(--red); font-weight:600;">${escapeHtml(err.reason)}</td>
+            `;
+            errTbody.appendChild(tr);
+          });
+          document.getElementById("importErrorBox").classList.remove("hidden");
+          return;
+        }
+
+        if (changedPreview.length === 0) {
+          showToast("ℹ️ Semua baris valid, tetapi tidak ada perubahan status/catatan/unit dibanding data saat ini");
+          return;
+        }
+
+        pendingImportItems = changedPreview.map(x => ({
+          nip: x.nip,
+          status: x.status,
+          catatan: x.catatan,
+          unitPenugasan: x.unitPenugasan,
+          petugas: x.petugas
+        }));
+
+        const unitChanges = changedPreview.filter(x => x.oldUnit !== x.unitPenugasan).length;
+        document.getElementById("importPreviewSummary").innerHTML =
+          `✅ <strong>Seluruh ${validItems.length} baris VALID (0 Error).</strong> Ditemukan <strong>${changedPreview.length} pegawai</strong> yang mengalami perubahan` +
+          (unitChanges > 0 ? ` (termasuk <strong>${unitChanges} perubahan Unit Penugasan</strong>).` : ".");
+
+        const pTbody = document.getElementById("importPreviewTbody");
+        pTbody.innerHTML = "";
+        changedPreview.slice(0, 200).forEach(x => {
+          const unitHtml = x.oldUnit !== x.unitPenugasan
+            ? `<span class="muted">${escapeHtml(x.oldUnit)}</span><br/>→ <strong>${escapeHtml(x.unitPenugasan)}</strong>`
+            : `<span class="muted">${escapeHtml(x.oldUnit)}</span>`;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(x.nama)}</strong><br/><span class="muted">${escapeHtml(x.nip)}</span></td>
+            <td><span class="muted">${escapeHtml(x.oldStatus)}</span><br/>→ <strong>${escapeHtml(x.status)}</strong></td>
+            <td>${unitHtml}</td>
+            <td>${escapeHtml(x.catatan || "-")}</td>
+            <td>${escapeHtml(x.petugas)}</td>
+          `;
+          pTbody.appendChild(tr);
+        });
+        if (changedPreview.length > 200) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td colspan="5" class="muted" style="text-align:center;">... dan ${changedPreview.length - 200} baris perubahan lainnya siap disimpan.</td>`;
+          pTbody.appendChild(tr);
+        }
+
+        document.getElementById("importPreviewBox").classList.remove("hidden");
+        document.getElementById("btnExecImportExcel").disabled = false;
+      } catch (err) {
+        showToast("❌ Gagal membaca file Excel: " + err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  async function eksekusiImportExcel() {
+    if (!pendingImportItems.length) return;
+    const btn = document.getElementById("btnExecImportExcel");
+    btn.disabled = true;
+    btn.textContent = "⏳ Menyimpan Import...";
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "bulkImportConfirmations",
+          mode: currentMode,
+          satkerAsal: selectedSatkerTab1,
+          satkerPassword: satkerPasswordSession,
+          adminPin: adminPinSession,
+          items: pendingImportItems
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal menyimpan import.");
+
+      tutupModalImportExcel();
+      const savedSatker = selectedSatkerTab1;
+      await loadAllData();
+      selectedSatkerTab1 = savedSatker;
+      bukaDetailSatker(savedSatker);
+      showToast(`✅ Berhasil import & memperbarui ${json.updatedCount} pegawai`);
+    } catch (err) {
+      showToast("❌ " + err.message);
+      btn.disabled = false;
+    } finally {
+      btn.textContent = "✅ Simpan Import ke Spreadsheet";
+    }
   }
 
   // ==================== MODAL KONFIRMASI SEBELUM SIMPAN ====================
