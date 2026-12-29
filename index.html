@@ -685,7 +685,8 @@
           <option value="asal">Cakupan: Per Unit Kerja Asal</option>
           <option value="penugasan">Cakupan: Per Unit Penugasan</option>
         </select>
-        <select id="pilihUnitRekap" class="hidden" onchange="renderRekapTable()"></select>
+        <input type="text" id="pilihUnitRekap" list="listUnitRekap" class="hidden" placeholder="Ketik / pilih satker (kosongkan = semua)..." oninput="renderRekapTable()" style="min-width:290px;" />
+        <datalist id="listUnitRekap"></datalist>
         <select id="filterStatusRekap" onchange="renderRekapTable()">
           <option value="">Semua Status</option>
           <option value="🟢 Diperpanjang">🟢 Diperpanjang</option>
@@ -732,8 +733,7 @@
       </div>
     </div>
   </section>
-
-  <!-- TAB 4: PANEL ADMIN -->
+<!-- TAB 4: PANEL ADMIN -->
   <section id="tab4" class="card hidden">
     <div class="card-top">
       <div>
@@ -2132,8 +2132,7 @@
     };
     reader.readAsDataURL(file);
   }
-
-  // ==================== USUL TAMBAH & EDIT PEGAWAI ====================
+// ==================== USUL TAMBAH & EDIT PEGAWAI ====================
   function bukaModalTambah() {
     document.getElementById("editModalTitle").textContent = "Usulkan Penambahan Pegawai Baru";
     document.getElementById("editModalSubtitle").textContent = "Isi data pegawai dan nama petugas pengusul. Data akan diverifikasi Admin sebelum tampil aktif.";
@@ -2536,7 +2535,7 @@
     });
   }
 
-  // ==================== TAB 3: REKAPAN, PDF & EXCEL ====================
+  // ==================== TAB 3: REKAPAN, PDF & EXCEL (SEARCHABLE + SEMUA SATKER) ====================
   function resetFilterRekap() {
     document.getElementById("modeCetakRekap").value = "all";
     document.getElementById("filterStatusRekap").value = "";
@@ -2546,27 +2545,41 @@
 
   function onModeRekapChange() {
     const mode = document.getElementById("modeCetakRekap").value;
-    const selUnit = document.getElementById("pilihUnitRekap");
+    const inputUnit = document.getElementById("pilihUnitRekap");
+    const dataList = document.getElementById("listUnitRekap");
     const list = activeData();
 
     if (mode === "all") {
-      selUnit.classList.add("hidden");
+      inputUnit.classList.add("hidden");
+      inputUnit.value = "";
     } else {
-      selUnit.classList.remove("hidden");
+      inputUnit.classList.remove("hidden");
+      inputUnit.value = "";
       const units = [...new Set(list.map(p => mode === "asal" ? p.satkerAsal : p.unitPenugasan))].sort();
-      selUnit.innerHTML = units.map(u => `<option value="${escapeAttr(u)}">${escapeHtml(u)}</option>`).join("");
+      const labelSemua = mode === "asal" ? "— Semua Satker Asal —" : "— Semua Unit Penugasan —";
+      dataList.innerHTML =
+        `<option value="${labelSemua}"></option>` +
+        units.map(u => `<option value="${escapeAttr(u)}"></option>`).join("");
     }
     renderRekapTable();
   }
 
   function getFilteredRekapRows() {
     const mode = document.getElementById("modeCetakRekap").value;
-    const unitVal = document.getElementById("pilihUnitRekap").value;
+    const rawUnitVal = (document.getElementById("pilihUnitRekap").value || "").trim();
     const stVal = document.getElementById("filterStatusRekap").value;
 
+    const isSemuaUnit =
+      !rawUnitVal ||
+      rawUnitVal === "— Semua Satker Asal —" ||
+      rawUnitVal === "— Semua Unit Penugasan —";
+
     return activeData().filter(p => {
-      if (mode === "asal" && p.satkerAsal !== unitVal) return false;
-      if (mode === "penugasan" && p.unitPenugasan !== unitVal) return false;
+      if (!isSemuaUnit) {
+        const qUnit = rawUnitVal.toLowerCase();
+        if (mode === "asal" && !String(p.satkerAsal || "").toLowerCase().includes(qUnit)) return false;
+        if (mode === "penugasan" && !String(p.unitPenugasan || "").toLowerCase().includes(qUnit)) return false;
+      }
       if (stVal && p.status !== stVal) return false;
       return true;
     });
@@ -2599,7 +2612,9 @@
 
   function cetakPdfRekap(styleMode) {
     const scopeMode = document.getElementById("modeCetakRekap").value;
-    const unitVal = document.getElementById("pilihUnitRekap").value;
+    const rawUnit = (document.getElementById("pilihUnitRekap").value || "").trim();
+    const isAllUnit = scopeMode === "all" || !rawUnit || rawUnit.startsWith("— Semua");
+    const unitVal = isAllUnit ? "Seluruh Satuan Kerja" : rawUnit;
     const rows = getFilteredRekapRows();
     const jenisLabel = currentMode === "reguler" ? "ASN REGULER" : "ASN OPTIMALISASI";
 
@@ -2609,11 +2624,11 @@
     if (styleMode === "clean") {
       document.body.classList.add("print-clean");
       titleEl.textContent = `Rekapitulasi Perpanjangan Penugasan ${jenisLabel} Tahun 2027`;
-      scopeEl.textContent = scopeMode === "all" ? "Seluruh Satuan Kerja" : unitVal;
+      scopeEl.textContent = isAllUnit ? "Seluruh Satuan Kerja" : unitVal;
     } else {
       document.body.classList.remove("print-clean");
       titleEl.textContent = `REKAPITULASI KONFIRMASI PERPANJANGAN PENUGASAN ${jenisLabel} TAHUN 2027`;
-      scopeEl.textContent = scopeMode === "all"
+      scopeEl.textContent = isAllUnit
         ? `Cakupan: Seluruh Data (${rows.length} ASN)`
         : `Cakupan: ${unitVal} (${rows.length} ASN)`;
     }
@@ -2774,10 +2789,14 @@
     }
 
     const mode = document.getElementById("modeCetakRekap").value;
-    const unitVal = document.getElementById("pilihUnitRekap").value;
+    const rawUnit = (document.getElementById("pilihUnitRekap").value || "").trim();
+    const isAllUnit = mode === "all" || !rawUnit || rawUnit.startsWith("— Semua");
+    const unitVal = isAllUnit ? "Seluruh Satuan Kerja" : rawUnit;
     const rows = getFilteredRekapRows();
     const modeLabel = currentMode === "reguler" ? "PENUGASAN ASN REGULER" : "PENUGASAN ASN OPTIMALISASI";
-    const scopeLabel = mode === "all" ? `Cakupan: Seluruh Data (${rows.length} ASN)` : `Cakupan: ${unitVal} (${rows.length} ASN)`;
+    const scopeLabel = isAllUnit
+      ? `Cakupan: Seluruh Data (${rows.length} ASN)`
+      : `Cakupan: ${unitVal} (${rows.length} ASN)`;
 
     const wsData = [
       [`REKAPITULASI KONFIRMASI PERPANJANGAN ${modeLabel} TAHUN 2027`],
@@ -2813,7 +2832,7 @@
     ];
 
     XLSX.utils.book_append_sheet(wb, ws, "Rekap_Konfirmasi");
-    const safeTag = mode === "all" ? "Seluruh_Data" : unitVal.replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 35);
+    const safeTag = isAllUnit ? "Seluruh_Data" : unitVal.replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 35);
     XLSX.writeFile(wb, `Rekap_ASN_2027_${currentMode.toUpperCase()}_${safeTag}.xlsx`);
     showToast("✅ File Excel (.xlsx) berhasil diunduh");
   }
